@@ -1,18 +1,15 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>NABEM-INFORMA</title>
+<meta name="apple-mobile-web-app-title" content="NABEM-INFORMA">
+<meta name="theme-color" content="#1C386B">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600&amp;family=Figtree:wght@400;500;600&amp;display=swap">
-<style>
-/* Layout: uma coluna de leitura; abas Palestras/Notícias; cada mês é uma seção com lista em linhas */
+<style id="appcss">.linkalert{display:none!important}
+/* Layout: tela inicial com botões grandes; cada seção em uma coluna, com botão de voltar. Versão de leitura fácil, tema claro fixo */
 :root{
-  --bg:#F4F6F5; --surface:#FFFFFF; --ink:#1C2A31; --muted:#5E6E72; --line:#D9E1DF;
+  color-scheme:light; --bg:#F4F6F5; --surface:#FFFFFF; --ink:#1C2A31; --muted:#46555A; --line:#D9E1DF;
   --accent:#1F3B73; --accent-soft:#E6EBF4; --gold:#E8BE3F; --danger:#A3332B;
   --display:"Literata",Georgia,serif; --body:"Figtree",system-ui,-apple-system,sans-serif;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#131A1D; --surface:#1B2428; --ink:#E5ECEB; --muted:#9AAAAC; --line:#2C393E;
-  --accent:#9DB6E8; --accent-soft:#1E2A40; --gold:#E8BE3F; --danger:#E58A80; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#131A1D; --surface:#1B2428; --ink:#E5ECEB; --muted:#9AAAAC; --line:#2C393E;
-  --accent:#9DB6E8; --accent-soft:#1E2A40; --gold:#E8BE3F; --danger:#E58A80; color-scheme:dark}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
 .wrap{max-width:760px;margin:0 auto;padding-inline:16px;padding-block:24px 64px}
 header{display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -88,6 +85,18 @@ textarea{min-height:90px;resize:vertical}
 .visit .btn{text-decoration:none;font-size:14px;padding:8px 14px}
 .tel{font-variant-numeric:tabular-nums;user-select:all}
 .doe-thanks{font-weight:600;color:var(--accent)}
+.aval{display:grid;gap:14px;padding:24px 20px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px}
+.aval h2{font-family:var(--display);font-weight:600;font-size:clamp(22px,5vw,26px);margin:0;color:var(--accent)}
+.aval p{margin:0}
+.aval select{font-size:16px;padding:10px 12px}
+.avalhint{color:var(--muted);font-size:13px}
+.pfilter{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.ptipo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:6px}
+.tipo{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:2px 9px;border-radius:99px}
+.tipo-p{background:var(--accent-soft);color:var(--accent)}
+.tipo-v{background:var(--gold);color:#1F3B73}
+.assistir{font-size:14px;font-weight:600;color:var(--accent);text-decoration:none}
+.assistir:hover{text-decoration:underline}
 .gal{display:grid;gap:8px;padding-top:14px;border-top:1px solid var(--line);min-width:0}
 .gal h3{margin:0;font-size:16px}
 .galhint{color:var(--muted);font-size:13px}
@@ -118,6 +127,8 @@ textarea{min-height:90px;resize:vertical}
 .msgtext a{color:var(--accent);text-decoration:underline}
 .msgnav{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
 .msgnav .btn{font-variant-numeric:tabular-nums}
+.msgshare{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px;margin-bottom:14px}
+.msgshare-t{margin:0;font-weight:600}
 .chip{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;letter-spacing:.04em;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);vertical-align:1px}
 .chip-hoje{background:var(--gold);color:#1F3B73}
 .addtop{margin:0 0 10px}
@@ -142,6 +153,7 @@ textarea{min-height:90px;resize:vertical}
 .slot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;color:var(--ink)!important;margin-top:4px!important}
 .slot b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--accent)}
 .hours h3{margin-bottom:2px}
+.hobs{margin-top:4px!important;color:var(--muted)!important;font-size:.95em}
 .days{border:0;padding:0;margin:0;min-width:0}
 .days legend{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:0;margin-bottom:6px}
 .daychips{display:flex;flex-wrap:wrap;gap:6px}
@@ -157,29 +169,157 @@ textarea{min-height:90px;resize:vertical}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:14px;max-width:calc(100% - 32px)}
 @media (max-width:480px){.row{grid-template-columns:52px 1fr}.row .actions{grid-column:1/-1}.news .row{grid-template-columns:1fr}}
+/* Leitura fácil: letras maiores, toques de pelo menos 48px, sem caixa alta pequena */
+body{font-size:18px;line-height:1.55}
+.wrap{zoom:var(--z,1)}
+header.compact .logo{width:min(84px,24vw)}
+header.compact h1{font-size:24px;margin-top:10px!important}
+header p{font-size:18px;color:var(--ink)}
+.fontctl{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:8px;font-size:16px;color:var(--muted)}
+.fontctl .btn{min-width:56px;font-weight:700}
+.home{display:grid;gap:12px;margin-top:24px}
+.homebtn{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;width:100%;text-align:left;padding:16px 18px;border-radius:16px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;min-height:84px}
+.homebtn:hover,.homebtn:focus-visible{border-color:var(--accent)}
+.hico{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--accent-soft);color:var(--accent)}
+.htxt{display:grid;gap:2px;min-width:0}
+.htxt b{font-size:21px;font-weight:700;color:var(--accent)}
+.htxt small{font-size:16px;color:var(--muted)}
+.harr{font-size:34px;color:var(--accent);line-height:1}
+.homedoe{background:var(--gold);border-color:var(--gold)}
+.homedoe .hico{background:#FFFFFF;color:#1F3B73}
+.homedoe .htxt b,.homedoe .htxt small,.homedoe .harr{color:#1F3B73}
+.back{margin-top:16px;font-weight:700!important;color:var(--accent)!important;border:2px solid var(--accent)!important}
+.backbottom{margin-top:28px;display:flex;justify-content:center}
+.guide{margin:16px 0 0;padding:12px 16px;border-radius:12px;background:var(--accent-soft);font-size:17px;color:var(--ink)}
+.sectitle{font-family:var(--display);font-weight:600;font-size:28px;margin:4px 0 12px;color:var(--accent);text-wrap:balance}
+.mgroup{font-family:var(--display);font-size:22px;font-weight:600;margin:22px 0 8px}
+.wide{display:block;width:100%;margin-top:14px}
+button.btn,a.btn{font-size:17px;min-height:48px;padding:10px 16px;border-radius:10px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none}
+a.btn.bigbtn,.bigbtn{display:flex;text-align:center;font-size:19px;font-weight:700;padding:16px;border-radius:12px;background:var(--accent);border-color:var(--accent);color:#FFFFFF}
+.avalbtns{display:grid;gap:12px}
+.mchip{font-size:17px;min-height:48px;padding:10px 18px}
+.pfilter{gap:10px;margin-bottom:14px}
+label,.days legend{font-size:16px;letter-spacing:0;text-transform:none;color:var(--ink)}
+input,textarea,select{font-size:18px;padding:12px}
+.frente{font-size:16px;letter-spacing:0;text-transform:none}
+.date b{font-size:28px}
+.date small{font-size:15px;letter-spacing:0;text-transform:none}
+.row{grid-template-columns:70px 1fr auto;padding:18px}
+.body h3{font-size:20px}
+.body p{font-size:18px;color:var(--ink)}
+.tipo{font-size:14px;letter-spacing:0;text-transform:none;padding:4px 12px}
+a.btn.assistir{font-size:17px;font-weight:700;background:var(--accent);color:#FFFFFF;border-color:var(--accent)}
+.month-head h2{font-size:26px}
+.month-head span{font-size:16px}
+.empty{font-size:18px}
+.slot{font-size:18px}
+.msgdate{font-size:17px;color:var(--ink)}
+.msgdate span{font-size:16px;letter-spacing:0;text-transform:none}
+.msgtext{font-size:23px}
+.msgnav{display:grid;grid-template-columns:1fr;gap:10px}
+.msgnav span:empty{display:none}
+.vibintro,.galhint,.avalhint,.msghint,.vibok-tip{font-size:17px;color:var(--ink)}
+.vibsend{font-size:19px!important;padding:16px!important}
+.vibok blockquote{font-size:24px}
+.pix-label{font-size:16px;letter-spacing:0;text-transform:none}
+.pix-key{font-size:30px}
+.pix-name{font-size:17px}
+.doe h2,.aval h2{font-size:28px}
+.visit h3,.gal h3{font-size:20px}
+.daychip span{font-size:17px;padding:12px 16px}
+.galnav{font-size:17px}
+.slides .slide{cursor:zoom-in}
+.pill{font-size:14px;letter-spacing:0;text-transform:none}
+.toast{font-size:17px;padding:12px 20px}
+.homeadm{border-style:dashed;border-color:var(--accent)}
+.avisopop{position:fixed;inset:0;z-index:60;background:rgba(14,20,48,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.avisobox{width:100%;max-width:420px;box-sizing:border-box;background:#FFFFFF;border-radius:18px;border-top:6px solid var(--gold);padding:24px 22px 20px;display:grid;gap:12px;box-shadow:0 18px 50px rgba(14,20,48,.35);font-family:var(--body);color:var(--ink)}
+.avisokick{margin:0;font-size:16px;color:var(--muted)}
+.avisobox h2{margin:0;font-family:var(--display);font-size:28px;color:var(--accent)}
+.avisotxt{margin:0;font-size:22px;line-height:1.45;white-space:pre-wrap}
+.avisotxt a{color:var(--accent)}
+.avisobox button.btn{display:block;width:100%;text-align:center;background:var(--accent);border-color:var(--accent);color:#FFFFFF;font-size:19px;font-weight:700;min-height:54px;border-radius:12px}
+.linkalert{margin:0;padding:10px 14px;border-radius:10px;background:#FFF6D6;border:2px solid var(--gold);font-size:17px;line-height:1.4;color:var(--ink)}
+.logobtn{display:block;border:0;padding:0;margin:0 auto;cursor:pointer;font:inherit;appearance:none;-webkit-appearance:none}
+.avform{display:grid;gap:20px}
+.avq{border:0;padding:0;margin:0;display:grid;gap:8px;min-width:0;font-size:18px;font-weight:700;color:var(--ink)}
+.avq legend{font-size:18px;font-weight:700;color:var(--ink);padding:0;margin-bottom:8px}
+.avopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.avopts.rate{grid-template-columns:repeat(3,minmax(0,1fr))}
+.avopt{min-height:56px;padding:10px 8px;font:600 17px var(--body);line-height:1.2;text-align:center;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer}
+.avopt[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#FFFFFF}
+.avq select,.avq textarea,.avq input{font-weight:400}
+.avedit{border:2px solid var(--line);border-radius:14px;padding:14px 16px 16px;margin:0;display:grid;gap:14px;min-width:0}
+.avedit legend{font-family:var(--display);font-size:20px;font-weight:600;color:var(--accent);padding:0 6px}
+.avedit-f{display:grid;gap:8px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.avedit-f:last-child{border-bottom:0;padding-bottom:0}
+.ajuda-t{margin:6px 0 0;font-size:20px;color:var(--accent)}
+.ajuda{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ajuda li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;font-size:18px;line-height:1.45;padding:12px 14px;border-radius:12px;background:var(--accent-soft)}
+.aj-ico{font-size:24px;line-height:1.2;text-align:center}
+.aj-btn{margin-top:10px;font-weight:700!important;color:var(--accent)!important;border:2px solid var(--accent)!important}
+.fontctl{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding:8px 0;margin-top:-8px}
+.fontctl .btn{min-width:60px;min-height:52px;font-size:20px!important}
+.homebtn{transition:background-color .12s,transform .12s,border-color .12s}
+.home{grid-auto-rows:1fr}
+.homebtn{height:100%;box-sizing:border-box}
+.htxt b{font-size:19px;line-height:1.2}
+.htxt small{font-size:15px;line-height:1.3}
+.homebtn:active,.homebtn.pressed{background:var(--accent-soft);border-color:var(--accent);transform:scale(.98)}
+.homedoe:active,.homedoe.pressed{background:#F7DA7A;border-color:var(--accent)}
+.homebtn.last{background:var(--accent-soft);border-color:var(--accent)}
+.homedoe.last{background:#F7DA7A}
+button.btn:active,a.btn:active,.mbtn:active,.avopt:active,.mchip:active{filter:brightness(.9);transform:scale(.98)}
+.instbanner{margin-top:20px;padding:14px 16px;border-radius:14px;background:#FFF6D6;border:2px solid var(--gold);display:grid;gap:10px}
+.instbanner p{margin:0;font-size:18px}
+.end-txt{font-size:21px;font-weight:700;line-height:1.35;color:var(--ink);user-select:all}
+.cbtns{display:grid;gap:10px}
+a.btn.bigbtn.alt{background:var(--surface);color:var(--accent);border:2px solid var(--accent)}
+.qrbox{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;padding:14px;border:2px solid var(--line);border-radius:14px}
+.qrbox p{margin:0;font-size:17px}
+.qrimg{width:120px;height:120px;background:#FFFFFF url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABSgAAAUoCAAAAACK+mRUAAAO7ElEQVR42u3XW67bMAxAQbHQ/rfMbuC2cBshpKmZb0O2HjlQIhcAf/PLEgAIJYBQAgglgFACCCWAUAIIJYBQAiCUAEIJIJQAQgkglABCCSCUAEIJgFACCCWAUAIIJYBQAgglgFACCCUAQgkglABCCSCUAEIJIJQAQgkglABCCYBQAgglgFACCCWAUAIIJYBQAgglAEIJIJQAQgkglABCCSCUAEIJIJQACCWAUAIIJYBQAgglgFACCCWAUAIIJQBCCSCUAEIJIJQAQgkglABCCSCUAAglgFACCCWAUAIIJYBQAgglgFACIJQAQgkglABCCSCUAEIJIJQAQgkglAAIJYBQAgglgFACCCWAUAIIJYBQAiCUAEIJIJQAQgkglABCCSCUAEIJgFACCCWAUAIIJYBQAgglgFACCCWAUAIglABCCSCUAEIJIJQAQgkglABCCYBQAgglgFACCCWAUAIIJYBQAgglAEIJIJQAQgkglABCCSCUAEIJIJQAQgmAUAIIJYBQAgglgFACCCWAUAIIJQBCCSCUAEIJIJQAQgkglABCCSCUAAglgFACCCWAUAIIJYBQAgglgFACCCUAf7a7f2DYox9l83XOIesch+frPL/zvLhRAgglgFACCCWAUAIIJYBQAgglgFACIJQAQgkglABCCSCUAEIJIJQAQgmAUAIIJYBQAgglgFACCCWAUAIIJQBCCSCUAEIJIJQAQgkglABCCSCUAEIJgFACCCWAUAIIJYBQArzOnjKRHDKPKBovD48XQ85LOs+tzrMbJYBQAgglgFACCCUAQgkglABCCSCUAEIJIJQAQgkglAAIJYBQAgglgFACCCWAUAIIJYBQAgglAEIJIJQAQgkglABCCSCUAEIJIJQACCWAUAIIJYBQAgglgFACCCWAUAIglAAP7dsmHEXvzebvjebj4Ty7UQIIJYBQAgglgFACIJQAQgkglABCCSCUAEIJIJQAQgmAUAIIJYBQAgglgFACCCWAUAIIJQBCCSCUAEIJIJQAQgkglABCCSCUAEIJgFACCCWAUAIIJYBQAgglgFACCCUAQgnwD7YlmC2K3ptF33f6vekI4UYJIJQAQgkglABCCSCUAEIJIJQAQgmAUAIIJYBQAgglgFACCCWAUAIIJQBCCSCUAEIJIJQAQgkglABCCSCUAAglgFACCCWAUAIIJYBQAgglgFACCCUAQgkglABCCSCUAEIJ8EbbEsyWD5+Lw891nwe4UQIIJYBQAgglgFACCCWAUAIglABCCSCUAEIJIJQAQgkglABCCSCUAAglgFACCCWAUAIIJYBQAgglgFACIJQAQgkglABCCSCUAEIJIJQAQgmAUAIIJYBQAgglgFACCCWAUAKMtm+bcF423xiyftH8vek8u1ECCCUAQgkglABCCSCUAEIJIJQAQgkglAAIJYBQAgglgFACCCWAUAIIJYBQAiCUAEIJIJQAQgkglABCCSCUAEIJIJQACCWAUAIIJYBQAgglgFACCCWAUAIglABCCSCUAEIJ0MmeMpGwlx/Jw+t823jOsxslgFACIJQAQgkglABCCSCUAEIJIJQAQgmAUAIIJYBQAgglgFACCCWAUAIIJQBCCSCUAEIJIJQAQgkglABCCSCUAEIJgFACCCWAUAIIJYBQAgglgFACCCUAQgkglABCCSCUAK1EWgPWWvHwuRwy3mr+XtwoAYQSQCgBhBIAoQQQSgChBBBKAKEEEEoAoQQQSgChBEAoAYQSQCgBhBJAKAGEEkAoAYQSAKEEEEoAoQQQSgChBBBKAKEEEEoAhBJAKAGEEkAoAYQSQCgBhBJAKAGE0hIACCXARyK7f+CQhc4h83Veep2DKeO5UQIIJYBQAgglAEIJIJQAQgkglABCCSCUAEIJIJQACCWAUAIIJYBQAgglgFACCCWAUAIglABCCSCUAEIJIJQAQgkglABCCSCUAAglgFACCCWAUAIIJYBQAgglgFACIJQAQglwWOSUiTx8Lod8Xxz+vrxsP+yv36UbJYBQAgglgFACCCWAUAIIJQBCCSCUAEIJIJQAQgkglABCCSCUAEIJgFACCCWAUAIIJYBQAgglgFACCCUAQgkglABCCSCUAEIJIJQAQgkglAAIJYBQAgglgFACCCWAUAIIJcBokbdNuOi96fso3I+q8dwoAYQSAKEEEEoAoQQQSgChBBBKAKEEEEoAoQRAKAGEEkAoAYQSQCgBhBJAKAGEEgChBBBKAKEEEEoAoQQQSgChBBBKAIQSQCgBhBJAKAGEEkAoAYQSQCgBhBIAoQQQSgChBCgS2f0DHz6Xzd9bNY8p+zblHOBGCSCUAEIJgFACCCWAUAIIJYBQAgglgFACCCUAQgkglABCCSCUAEIJIJQAQgkglABCCYBQAgglgFACCCWAUAIIJYBQAgglAEIJIJQAQgkglABCCSCUAEIJIJQACCWAUAIIJcBXRN424SHzyObzPf19OeQcpO/7yv66UQIIJYBQAgglgFACCCUAQgkglABCCSCUAEIJIJQAQgkglABCCYBQAgglgFACCCWAUAIIJYBQAgglAEIJIJQAQgkglABCCSCUAEIJIJQACCWAUAIIJYBQAgglgFACCCWAUAJcb3f/wHj4XB5+LpqPt8z3o/euonVevs+NEkAoAYQSAKEEEEoAoQQQSgChBBBKAKEEEEoAhBJAKAGEEkAoAYQSQCgBhBJAKAGEEgChBBBKAKEEEEoAoQQQSgChBBBKAIQSQCgBhBJAKAGEEkAoAYQSQCgBEEoAoQQQSoBv2JbgM1E0Xl423mnZ/Bxk8/NXtc5ulABCCSCUAEIJIJQACCWAUAIIJYBQAgglgFACCCWAUAIglABCCSCUAEIJIJQAQgkglABCCSCUAAglgFACCCWAUAIIJYBQAgglgFACIJQAQgkglABCCSCUAEIJIJQAQgmAUAI8FNn9Ax8+l0XjrSHrV+W287ecq1eunxslgFACCCWAUAIIJYBQAgglgFACCCUAQgkglABCCSCUAEIJIJQAQgkglAAIJYBQAgglgFACCCWAUAIIJYBQAiCUAEIJIJQAQgkglABCCSCUAEIJIJQACCWAUAIIJYBQAgglwOtsS/CZePhcHh6vu6r5Vr33tn277Ty7UQIIJYBQAgglgFACCCWAUAIIJYBQAiCUAEIJIJQAQgkglABCCSCUAEIJgFACCCWAUAIIJYBQAgglgFACCCUAQgkglABCCSCUAEIJIJQAQgkglABCCYBQAgglgFACCCWAUAK8TqQ1mL3BD5/Lw+Otw+/tPt8csr+3fZ8bJYBQAgglgFACCCWAUAIIJYBQWgIAoQQQSgChBBBKAKEEEEoAoQQQSgCEEkAoAYQSQCgBhBJAKAGEEkAoARBKAKEEEEoAoQQQSgChBBBKAKEEQCgBhBJAKAGEEkAoAYQSQCgBxtrdPzDs0Y+yaJ3z8Hhx2bmKov31e3OjBBBKAKEEEEoAoQQQSgChBEAoAYQSQCgBhBJAKAGEEkAoAYQSAKEEEEoAoQQQSgChBBBKAKEEEEoAhBJAKAGEEkAoAYQSQCgBhBJAKAGEEgChBBBKAKEEEEoAoQQQSgChBLjMnjKRHDKPKFqXGPJ9OWQ/qs7VlN+RGyWAUAIIJYBQAgglgFACIJQAQgkglABCCSCUAEIJIJQAQgkglAAIJYBQAgglgFACCCWAUAIIJYBQAiCUAEIJIJQAQgkglABCCSCUAEIJgFACCCWAUAIIJYBQAgglgFACCCXA9fZtE46i92bz+WbReFPOQWiJGyWAUAIglABCCSCUAEIJIJQAQgkglABCCYBQAgglgFACCCWAUAIIJYBQAgglAEIJIJQAQgkglABCCSCUAEIJIJQAQgmAUAIIJYBQAgglgFACCCWAUAIIJQBCCSCUAEIJIJQAnWxLQKV4+FweHu+0bD7fLNq3VfR9bpQAQgkglABCCSCUAEIJgFACCCWAUAIIJYBQAgglgFACCCWAUAIglABCCSCUAEIJIJQAQgkglABCCYBQAgglgFACCCWAUAIIJYBQAgglAEIJIJQAQgkglABCCSCUAEIJIJQA19uWgLXWiofP5eHxqr6vav2cAzdKAH+9AYQSAKEEEEoAoQQQSgChBBBKAKEEEEoAhBJAKAGEEkAoAYQSQCgBhBJAKAGEEgChBBBKAKEEEEoAoQQQSgChBBBKAIQSQCgBhBJAKAGEEkAoAYQSQCgBEEoAoQQQSoCv2LdNOO35R+sSResczcdbQ+bb/Ry4UQIIJYBQAgglgFACIJQAQgkglABCCSCUAEIJIJQAQgmAUAIIJYBQAgglgFACCCWAUAIIJYBQAiCUAEIJIJQAQgkglABCCSCUAEIJgFACCCWAUAIIJYBQAgglgFACCCUAQgnw0J4ykbCXX5GXnYO8bH+jaLx0owTw1xtAKAGEEgChBBBKAKEEEEoAoQQQSgChBBBKAIQSQCgBhBJAKAGEEkAoAYQSQCgBEEoAoQQQSgChBBBKAKEEEEoAoQQQSgCEEkAoAYQSQCgBhBJAKAGEEkAoARBKAKEEOCvSGgC4UQIIJYBQAgglgFACCCWAUAIIJQBCCSCUAEIJIJQAQgkglABCCSCUAAglgFACCCWAUAIIJYBQAgglgFACCKUlABBKAKEEEEoAoQQQSgChBBBKAKEEQCgBhBJAKAGEEkAoAYQSQCgBhBIAoQQQSgChBBBKAKEEEEoAoQQQSgCEEkAoAYQSQCgBhBJAKAGEEkAoAYQSAKEEEEoAoQQQSgChBBBKAKEEEEoAhBJAKAGEEkAoAYQSQCgBhBJAKAEQSgChBBBKAKEEEEoAoQQQSgChBBBKAIQSQCgBhBJAKAGEEkAoAYQSQCgBEEoAoQQQSgChBBBKAKEEEEoAoQRAKAGEEkAoAYQSQCgBhBJAKAGEEkAoARBKAKEEEEoAoQQQSgChBBBKAKEEQCgBhBJAKAGEEkAoAYQSQCgBhBIAoQQQSgChBBBKAKEEEEoAoQQQSgChBEAoAYQSQCgBhBJAKAGEEkAoAYQSAKEEEEoAoQQQSgChBBBKAKEEEEoAhBJAKAGEEkAoAYQSQCgBhBJAKAGEEgChBPhfvwFYKIxrHDVI9QAAAABJRU5ErkJggg==) center/contain no-repeat;border-radius:8px}
+.inst{padding:14px 16px;border-radius:14px;background:var(--accent-soft)}
+.inst h3{margin:0 0 6px;font-size:20px;color:var(--accent)}
+.instnotes{margin:0;padding-left:22px;display:grid;gap:8px;font-size:18px;line-height:1.45}
+.inst ol{margin:0;padding-left:22px;display:grid;gap:8px;font-size:18px;line-height:1.45}
+.mlabel{margin:6px 0 8px;font-size:17px;font-weight:600}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:20px}
+.mbtn{display:grid;gap:2px;min-height:68px;padding:10px;text-align:center;font:700 19px var(--body);border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--accent);cursor:pointer}
+.mbtn small{font-size:15px;font-weight:400;color:var(--muted)}
+.mbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#FFFFFF}
+.mbtn[aria-pressed="true"] small{color:#FFFFFF}
+.zoom{position:fixed;inset:0;z-index:50;background:#0E1430;display:flex;flex-direction:column;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.zoom .zslide{flex:1 1 auto;width:100%;max-width:none;aspect-ratio:auto;min-height:0}
+.zbar{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#FFFFFF;font-size:17px}
+.zhint{font-size:14px;opacity:.85;text-align:center}
+@media (max-width:480px){.row{grid-template-columns:58px 1fr}.homebtn{gap:12px;padding:14px}.hico{width:48px;height:48px}.htxt b{font-size:20px}}
 </style>
 <div id="app"></div>
-<script type="application/json" id="data">{"palestras":[{"id":"mv78fg0ooshs","data":"2026-11-01","hora":"10:00","palestra":"Viva a vida","palestrante":"João da silva"},{"id":"mv78gkyki91j","data":"2026-11-03","hora":"20:00","palestra":"Paz interior","palestrante":"Claudia Ogata"},{"id":"jan20270112","data":"2027-01-12","palestra":"Ano novo, tudo novo?","palestrante":"","hora":"20:00"},{"id":"jan20270114","data":"2027-01-14","palestra":"Ano novo, tudo novo?","palestrante":"","hora":"20:00"},{"id":"jan20270117","data":"2027-01-17","palestra":"Ano novo, tudo novo?","palestrante":"","hora":"10:00"},{"id":"jan20270119","data":"2027-01-19","palestra":"Autoconhecimento como caminho de equilíbrio","palestrante":"","hora":"20:00"},{"id":"jan20270121","data":"2027-01-21","palestra":"Autoconhecimento como caminho de equilíbrio","palestrante":"","hora":"20:00"},{"id":"jan20270124","data":"2027-01-24","palestra":"Autoconhecimento como caminho de equilíbrio","palestrante":"","hora":"10:00"},{"id":"jan20270126","data":"2027-01-26","palestra":"Responsabilidade emocional nas relações","palestrante":"","hora":"20:00"},{"id":"jan20270128","data":"2027-01-28","palestra":"Responsabilidade emocional nas relações","palestrante":"","hora":"20:00"},{"id":"jan20270131","data":"2027-01-31","palestra":"Responsabilidade emocional nas relações","palestrante":"","hora":"10:00"},{"id":"fev20270202","data":"2027-02-02","palestra":"A importância do silêncio interior","palestrante":"","hora":"20:00"},{"id":"fev20270204","data":"2027-02-04","palestra":"A importância do silêncio interior","palestrante":"","hora":"20:00"},{"id":"fev20270207","data":"2027-02-07","palestra":"A importância do silêncio interior","palestrante":"","hora":"10:00"},{"id":"fev20270209","data":"2027-02-09","palestra":"A influência das emoções na saúde","palestrante":"","hora":"20:00"},{"id":"fev20270211","data":"2027-02-11","palestra":"A influência das emoções na saúde","palestrante":"","hora":"20:00"},{"id":"fev20270214","data":"2027-02-14","palestra":"A influência das emoções na saúde","palestrante":"","hora":"10:00"},{"id":"fev20270216","data":"2027-02-16","palestra":"A responsabilidade nas escolhas diárias","palestrante":"","hora":"20:00"},{"id":"fev20270218","data":"2027-02-18","palestra":"A responsabilidade nas escolhas diárias","palestrante":"","hora":"20:00"},{"id":"fev20270221","data":"2027-02-21","palestra":"A responsabilidade nas escolhas diárias","palestrante":"","hora":"10:00"},{"id":"fev20270223","data":"2027-02-23","palestra":"Aprender a ouvir a própria consciência","palestrante":"","hora":"20:00"},{"id":"fev20270225","data":"2027-02-25","palestra":"Aprender a ouvir a própria consciência","palestrante":"","hora":"20:00"},{"id":"fev20270228","data":"2027-02-28","palestra":"Aprender a ouvir a própria consciência","palestrante":"","hora":"10:00"}],"noticias":[{"id":"mv78iq38oa5o","mes":"2026-11","frente":"Campanha de Natal","noticia":"Necessitamos de brinquedos para 12 anos"},{"id":"mv78jci2rw32","mes":"2026-12","frente":"Cantina","noticia":"Promoção pizza"},{"id":"mv78knb3qc1b","mes":"2026-11","frente":"Cantina","noticia":"Promoção pão de laranja"},{"id":"mw6hwyrauj0m","mes":"2026-11","frente":"Nota fiscal paulista","noticia":"Esse recurso é fundamental oara mantermos as nossas atividades [NFP:](https://www.nabemsp.com/c%C3%B3pia-nota-fiscal-paulista-1)"}],"horarios":[{"id":"mv7bhkez6kbc","atividade":"Orientação","dias":["Terça-feira","Quinta-feira"],"inicio":"18:30","fim":"21:00"},{"id":"mv7bij7va8t0","atividade":"Orientação","dias":["Domingo"],"inicio":"09:30","fim":"11:00"},{"id":"mv7bk7pcq40s","atividade":"Palestras - Unidade 1","dias":["Terça-feira","Quinta-feira"],"inicio":"20:00","fim":"20:45"},{"id":"mv7bu406i9ug","atividade":"Recepçáo","dias":["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira"],"inicio":"08:00","fim":"17:00"}],"config":{},"mensagens":[{"id":"imp20261101","data":"2026-11-01","texto":"Hoje é uma nova chance de fazer diferente."},{"id":"imp20261102","data":"2026-11-02","texto":"Um passo de cada vez ainda é avançar."},{"id":"imp20261103","data":"2026-11-03","texto":"Você não precisa ser perfeito, só precisa começar."},{"id":"imp20261104","data":"2026-11-04","texto":"A disciplina de hoje é a liberdade de amanhã."},{"id":"imp20261105","data":"2026-11-05","texto":"Acorde com propósito e durma com gratidão."},{"id":"imp20261106","data":"2026-11-06","texto":"Essa fase vai passar, e você vai sair dela mais forte."},{"id":"imp20261107","data":"2026-11-07","texto":"Tudo bem não estar bem o tempo todo."},{"id":"imp20261108","data":"2026-11-08","texto":"Respire fundo. Você já superou dias piores."},{"id":"imp20261109","data":"2026-11-09","texto":"Cair faz parte. Levantar é escolha sua."},{"id":"imp20261110","data":"2026-11-10","texto":"Às vezes descansar também é progresso."},{"id":"imp20261111","data":"2026-11-11","texto":"Você é suficiente do jeito que é."},{"id":"imp20261112","data":"2026-11-12","texto":"Não se compare: cada um tem o seu tempo."},{"id":"imp20261113","data":"2026-11-13","texto":"Trate-se com a mesma gentileza que oferece aos outros."},{"id":"imp20261114","data":"2026-11-14","texto":"Seu valor não depende da opinião de ninguém."},{"id":"imp20261115","data":"2026-11-15","texto":"Cuide de você. Ninguém faz isso melhor."},{"id":"imp20261116","data":"2026-11-16","texto":"Grandes conquistas são feitas de pequenas vitórias diárias."},{"id":"imp20261117","data":"2026-11-17","texto":"O sucesso é a soma de esforços repetidos todos os dias."},{"id":"imp20261118","data":"2026-11-18","texto":"Não desista do que você quer só porque está demorando."},{"id":"imp20261119","data":"2026-11-19","texto":"Quem planta com paciência colhe com alegria."},{"id":"imp20261120","data":"2026-11-20","texto":"Faça hoje o que o seu futuro vai agradecer."},{"id":"imp20261121","data":"2026-11-21","texto":"Agradeça pelo que você tem enquanto trabalha pelo que quer."},{"id":"imp20261122","data":"2026-11-22","texto":"A felicidade está nas pequenas coisas."},{"id":"imp20261123","data":"2026-11-23","texto":"Sorria: isso muda o seu dia e o de quem está ao lado."},{"id":"imp20261124","data":"2026-11-24","texto":"Menos cobrança, mais carinho consigo mesmo."},{"id":"imp20261125","data":"2026-11-25","texto":"A vida é feita de recomeços. Aproveite cada um."},{"id":"imp20261126","data":"2026-11-26","texto":"Acredite no processo, mesmo quando o resultado ainda não aparece."},{"id":"imp20261127","data":"2026-11-27","texto":"Você é mais forte do que imagina."},{"id":"imp20261128","data":"2026-11-28","texto":"Pequenos progressos ainda são progressos."},{"id":"imp20261129","data":"2026-11-29","texto":"Escolha a paz em vez de ter razão."},{"id":"imp20261130","data":"2026-11-30","texto":"O melhor ainda está por vir."}]}</script>
-<script src="config.js"></script>
+<script type="application/json" id="data">{"palestras":[{"id":"p27202701120","data":"2027-01-12","hora":"20:00","palestra":"Ano novo, tudo novo?","palestrante":"Ingo Alan","tipo":"presencial"},{"id":"p27202701141","data":"2027-01-14","hora":"20:00","palestra":"Ano novo, tudo novo?","palestrante":"Leonardo Jelen","tipo":"presencial"},{"id":"p27202701172","data":"2027-01-17","hora":"10:00","palestra":"Ano novo, tudo novo?","palestrante":"Mara Cabral","tipo":"presencial"},{"id":"p27202701193","data":"2027-01-19","hora":"20:00","palestra":"Autoconhecimento como caminho de equilíbrio","palestrante":"Heloisa Pires","tipo":"presencial"},{"id":"p27202701214","data":"2027-01-21","hora":"20:00","palestra":"Autoconhecimento como caminho de equilíbrio","palestrante":"Paulo Rago e Rosiris Branco","tipo":"presencial"},{"id":"p27202701245","data":"2027-01-24","hora":"10:00","palestra":"Autoconhecimento como caminho de equilíbrio","palestrante":"Afonso Moreira JR","tipo":"presencial"},{"id":"p27202701266","data":"2027-01-26","hora":"20:00","palestra":"Responsabilidade emocional nas relações","palestrante":"Paulo Ricardo","tipo":"presencial"},{"id":"p27202701287","data":"2027-01-28","hora":"20:00","palestra":"Responsabilidade emocional nas relações","palestrante":"Bel Gallo","tipo":"presencial"},{"id":"p27202701318","data":"2027-01-31","hora":"10:00","palestra":"Responsabilidade emocional nas relações","palestrante":"André Nadjarian","tipo":"presencial"},{"id":"p27202702029","data":"2027-02-02","hora":"20:00","palestra":"A importância do silêncio interior","palestrante":"Sergio Tadeu","tipo":"presencial"},{"id":"p272027020410","data":"2027-02-04","hora":"20:00","palestra":"A importância do silêncio interior","palestrante":"Edvania e Paulo Rago","tipo":"presencial"},{"id":"p272027020711","data":"2027-02-07","hora":"10:00","palestra":"A importância do silêncio interior","palestrante":"Carnaval - não haverá palestra","tipo":"presencial"},{"id":"p272027020912","data":"2027-02-09","hora":"20:00","palestra":"A influência das emoções na saúde","palestrante":"Carnaval - não haverá palestra","tipo":"presencial"},{"id":"p272027021113","data":"2027-02-11","hora":"20:00","palestra":"A influência das emoções na saúde","palestrante":"Silvana Scatolin","tipo":"presencial"},{"id":"p272027021414","data":"2027-02-14","hora":"10:00","palestra":"A influência das emoções na saúde","palestrante":"Heloisa Pires","tipo":"presencial"},{"id":"p272027021615","data":"2027-02-16","hora":"20:00","palestra":"A responsabilidade nas escolhas diárias","palestrante":"André Nadjarian","tipo":"presencial"},{"id":"p272027021816","data":"2027-02-18","hora":"20:00","palestra":"A responsabilidade nas escolhas diárias","palestrante":"Paulo Rago e Magaly Sola","tipo":"presencial"},{"id":"p272027022117","data":"2027-02-21","hora":"10:00","palestra":"A responsabilidade nas escolhas diárias","palestrante":"Mara Cabral","tipo":"presencial"},{"id":"p272027022318","data":"2027-02-23","hora":"20:00","palestra":"Aprender a ouvir a própria consciência","palestrante":"Mario Corona","tipo":"presencial"},{"id":"p272027022519","data":"2027-02-25","hora":"20:00","palestra":"Aprender a ouvir a própria consciência","palestrante":"Leonardo Jelen","tipo":"presencial"},{"id":"p272027022820","data":"2027-02-28","hora":"10:00","palestra":"Aprender a ouvir a própria consciência","palestrante":"Deusa Samú","tipo":"presencial"},{"id":"p272027030221","data":"2027-03-02","hora":"20:00","palestra":"Autocuidado físico, mental e espiritual","palestrante":"Bruna Gasgom","tipo":"presencial"},{"id":"p272027030422","data":"2027-03-04","hora":"20:00","palestra":"Autocuidado físico, mental e espiritual","palestrante":"Liliane e Claudia Ogata","tipo":"presencial"},{"id":"p272027030723","data":"2027-03-07","hora":"10:00","palestra":"Autocuidado físico, mental e espiritual","palestrante":"Ingo Alan","tipo":"presencial"},{"id":"p272027030924","data":"2027-03-09","hora":"20:00","palestra":"Como lidar com perdas e frustrações","palestrante":"Marcos chiarelle","tipo":"presencial"},{"id":"p272027031125","data":"2027-03-11","hora":"20:00","palestra":"Como lidar com perdas e frustrações","palestrante":"Magaly Sola","tipo":"presencial"},{"id":"p272027031426","data":"2027-03-14","hora":"10:00","palestra":"Como lidar com perdas e frustrações","palestrante":"Heloisa Pires","tipo":"presencial"},{"id":"p272027031627","data":"2027-03-16","hora":"20:00","palestra":"Como manter a paz em ambientes desafiadores","palestrante":"Francisco Aranda","tipo":"presencial"},{"id":"p272027031828","data":"2027-03-18","hora":"20:00","palestra":"Como manter a paz em ambientes desafiadores","palestrante":"Claudia Ogata e Duraid","tipo":"presencial"},{"id":"p272027032129","data":"2027-03-21","hora":"10:00","palestra":"Como manter a paz em ambientes desafiadores","palestrante":"Mara Cabral","tipo":"presencial"},{"id":"p272027032330","data":"2027-03-23","hora":"20:00","palestra":"Confiança no tempo e nos processos da vida","palestrante":"Paulo Ricardo","tipo":"presencial"},{"id":"p272027032531","data":"2027-03-25","hora":"20:00","palestra":"Confiança no tempo e nos processos da vida","palestrante":"Afonso Moreira","tipo":"presencial"},{"id":"p272027032832","data":"2027-03-28","hora":"10:00","palestra":"Confiança no tempo e nos processos da vida","palestrante":"","tipo":"presencial"},{"id":"p272027033033","data":"2027-03-30","hora":"20:00","palestra":"Culpa, arrependimento e reparação","palestrante":"Cid Paroni","tipo":"presencial"},{"id":"p272027040134","data":"2027-04-01","hora":"20:00","palestra":"Culpa, arrependimento e reparação","palestrante":"Claudia Ogata e Rosiris Branco","tipo":"presencial"},{"id":"p272027040435","data":"2027-04-04","hora":"10:00","palestra":"Culpa, arrependimento e reparação","palestrante":"Ingo Alan","tipo":"presencial"},{"id":"p272027040636","data":"2027-04-06","hora":"20:00","palestra":"Equilíbrio emocional em tempos de crise","palestrante":"","tipo":"presencial"},{"id":"p272027040837","data":"2027-04-08","hora":"20:00","palestra":"Equilíbrio emocional em tempos de crise","palestrante":"Claudia Ogata","tipo":"presencial"},{"id":"p272027041138","data":"2027-04-11","hora":"10:00","palestra":"Equilíbrio emocional em tempos de crise","palestrante":"Heloisa Pires","tipo":"presencial"},{"id":"p272027041339","data":"2027-04-13","hora":"20:00","palestra":"Humildade como ferramenta de crescimento","palestrante":"","tipo":"presencial"},{"id":"p272027041540","data":"2027-04-15","hora":"20:00","palestra":"Humildade como ferramenta de crescimento","palestrante":"Liliane e Magaly Sola","tipo":"presencial"},{"id":"p272027041841","data":"2027-04-18","hora":"10:00","palestra":"Humildade como ferramenta de crescimento","palestrante":"Mara Cabral","tipo":"presencial"},{"id":"p272027042042","data":"2027-04-20","hora":"20:00","palestra":"O autoconhecimento como prevenção espiritual","palestrante":"Sergio Tadeu","tipo":"presencial"},{"id":"p272027042243","data":"2027-04-22","hora":"20:00","palestra":"O autoconhecimento como prevenção espiritual","palestrante":"Jorge Monte Alegre","tipo":"presencial"},{"id":"p272027042544","data":"2027-04-25","hora":"10:00","palestra":"O autoconhecimento como prevenção espiritual","palestrante":"André Nadjarian","tipo":"presencial"},{"id":"p272027042745","data":"2027-04-27","hora":"20:00","palestra":"O equilíbrio entre fé e ação","palestrante":"Maurice Pereira","tipo":"presencial"},{"id":"p272027042946","data":"2027-04-29","hora":"20:00","palestra":"O equilíbrio entre fé e ação","palestrante":"Deusa Samú","tipo":"presencial"},{"id":"p272027050247","data":"2027-05-02","hora":"10:00","palestra":"O equilíbrio entre fé e ação","palestrante":"Ingo Alan","tipo":"presencial"},{"id":"p272027050448","data":"2027-05-04","hora":"20:00","palestra":"O poder do hábito mental saudável","palestrante":"Bruna Gasgon","tipo":"presencial"},{"id":"p272027050649","data":"2027-05-06","hora":"20:00","palestra":"O poder do hábito mental saudável","palestrante":"Claudia Ogata","tipo":"presencial"},{"id":"p272027050950","data":"2027-05-09","hora":"10:00","palestra":"O poder do hábito mental saudável","palestrante":"Heloisa Pires","tipo":"presencial"},{"id":"p272027051151","data":"2027-05-11","hora":"20:00","palestra":"Pensamentos e emoções: como manter a sintonia","palestrante":"Antonio Demarchi","tipo":"presencial"},{"id":"p272027051352","data":"2027-05-13","hora":"20:00","palestra":"Pensamentos e emoções: como manter a sintonia","palestrante":"Mario Corona","tipo":"presencial"},{"id":"p272027051653","data":"2027-05-16","hora":"10:00","palestra":"Pensamentos e emoções: como manter a sintonia","palestrante":"Mara Cabral","tipo":"presencial"},{"id":"p272027051854","data":"2027-05-18","hora":"20:00","palestra":"Pensamentos elevados e responsabilidade pessoal","palestrante":"Cid Moreira","tipo":"presencial"},{"id":"p272027052055","data":"2027-05-20","hora":"20:00","palestra":"Pensamentos elevados e responsabilidade pessoal","palestrante":"Paulo Rago e Magaly Sola","tipo":"presencial"},{"id":"p272027052356","data":"2027-05-23","hora":"10:00","palestra":"Pensamentos elevados e responsabilidade pessoal","palestrante":"","tipo":"presencial"},{"id":"p272027052557","data":"2027-05-25","hora":"20:00","palestra":"Perdão como libertação interior","palestrante":"Valmir Doja","tipo":"presencial"},{"id":"p272027052758","data":"2027-05-27","hora":"20:00","palestra":"Perdão como libertação interior","palestrante":"Claudete Yonashiro","tipo":"presencial"},{"id":"p272027053059","data":"2027-05-30","hora":"10:00","palestra":"Perdão como libertação interior","palestrante":"","tipo":"presencial"},{"id":"p272027060160","data":"2027-06-01","hora":"20:00","palestra":"Como encontrar a felicidade no mundo atual","palestrante":"Marcos Chiarelli","tipo":"presencial"},{"id":"p272027060361","data":"2027-06-03","hora":"20:00","palestra":"Como encontrar a felicidade no mundo atual","palestrante":"Liliane / Rosiris","tipo":"presencial"},{"id":"p272027060662","data":"2027-06-06","hora":"10:00","palestra":"Como encontrar a felicidade no mundo atual","palestrante":"Ingo Alan","tipo":"presencial"},{"id":"p272027060863","data":"2027-06-08","hora":"20:00","palestra":"Dá para perdoar o passado e ser feliz?","palestrante":"André Nadjarian","tipo":"presencial"},{"id":"p272027061064","data":"2027-06-10","hora":"20:00","palestra":"Dá para perdoar o passado e ser feliz?","palestrante":"Leonardo Jelen","tipo":"presencial"},{"id":"p272027061365","data":"2027-06-13","hora":"10:00","palestra":"Dá para perdoar o passado e ser feliz?","palestrante":"Heloisa Pires","tipo":"presencial"},{"id":"p272027061566","data":"2027-06-15","hora":"20:00","palestra":"Mude a sua história para melhor.","palestrante":"Deusa Samú","tipo":"presencial"},{"id":"p272027061767","data":"2027-06-17","hora":"20:00","palestra":"Mude a sua história para melhor.","palestrante":"Claudia Ogata e Paulo Rago","tipo":"presencial"},{"id":"p272027062068","data":"2027-06-20","hora":"10:00","palestra":"Mude a sua história para melhor.","palestrante":"Mara Cabral","tipo":"presencial"},{"id":"p272027062269","data":"2027-06-22","hora":"20:00","palestra":"Novos princípios para novas atitudes","palestrante":"José Flamarion","tipo":"presencial"},{"id":"p272027062470","data":"2027-06-24","hora":"20:00","palestra":"Novos princípios para novas atitudes","palestrante":"Paulo Ricardo","tipo":"presencial"},{"id":"p272027062771","data":"2027-06-27","hora":"10:00","palestra":"Novos princípios para novas atitudes","palestrante":"","tipo":"presencial"},{"id":"p272027062972","data":"2027-06-29","hora":"20:00","palestra":"Tudo o que você faz volta para você?","palestrante":"Sergio Tadeu","tipo":"presencial"}],"noticias":[{"id":"mv78iq38oa5o","mes":"2026-11","frente":"Campanha de Natal","noticia":"Atualmente necessitamos de sacolinhas de 12 anos."},{"id":"mv78jci2rw32","mes":"2026-12","frente":"Cantina","noticia":"Mês de promoção da Cantina.\nVenha conferir os nossos preços e produtos."},{"id":"mw6hwyrauj0m","mes":"2026-11","frente":"Nota fiscal paulista","noticia":"Esse recurso é fundamental para mantermos as nossas atividades [NFP:](https://www.nabemsp.com/c%C3%B3pia-nota-fiscal-paulista-1)"}],"horarios":[{"id":"h2700","atividade":"Bazar","dias":["Terça-feira","Quinta-feira"],"inicio":"18:30","fim":"21:00"},{"id":"h2701","atividade":"Bazar","dias":["Domingo"],"inicio":"09:30","fim":"11:30"},{"id":"h2702","atividade":"Cantina","dias":["Terça-feira","Quinta-feira"],"inicio":"18:30","fim":"21:00"},{"id":"h2703","atividade":"Cantina","dias":["Domingo"],"inicio":"09:30","fim":"11:30"},{"id":"h2704","atividade":"Centro de Convivência","dias":[],"inicio":"","fim":"","obs":"Informações: WhatsApp 11-979700109"},{"id":"h2705","atividade":"Doações - Recebimento","dias":["Segunda-feira","Quarta-feira","Sexta-feira"],"inicio":"10:00","fim":"16:00"},{"id":"h2706","atividade":"Doações - Recebimento","dias":["Terça-feira","Quinta-feira"],"inicio":"10:00","fim":"21:00"},{"id":"h2707","atividade":"Doações - Recebimento","dias":["Domingo"],"inicio":"09:30","fim":"11:30"},{"id":"h2708","atividade":"Livraria","dias":["Terça-feira","Quinta-feira"],"inicio":"18:30","fim":"21:00"},{"id":"h2709","atividade":"Livraria","dias":["Domingo"],"inicio":"09:30","fim":"11:30"},{"id":"h2710","atividade":"Orientação","dias":["Terça-feira","Quinta-feira"],"inicio":"19:00","fim":"21:00"},{"id":"h2711","atividade":"Orientação","dias":["Domingo"],"inicio":"09:00","fim":"11:00"},{"id":"h2712","atividade":"Palestras","dias":["Terça-feira","Quinta-feira"],"inicio":"20:00","fim":"21:00","obs":"Unidade 1"},{"id":"h2713","atividade":"Palestras","dias":["Domingo"],"inicio":"10:00","fim":"11:00","obs":"Unidade 1"},{"id":"h2714","atividade":"Pomada Vovô Pedro","dias":["Terça-feira","Quinta-feira"],"inicio":"19:30","fim":"21:00"},{"id":"h2715","atividade":"Pomada Vovô Pedro","dias":["Domingo"],"inicio":"09:30","fim":"11:00"},{"id":"h2716","atividade":"Telecentro","dias":["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira"],"inicio":"10:00","fim":"18:00","obs":"Uso gratuito de computadores"},{"id":"h2717","atividade":"Telecentro","dias":["Sexta-feira"],"inicio":"10:00","fim":"17:00","obs":"Uso gratuito de computadores"},{"id":"h2718","atividade":"Departamento de Voluntário","dias":["Terça-feira","Quinta-feira"],"inicio":"18:30","fim":"20:00"}],"config":{},"mensagens":[{"id":"imp20261101","data":"2026-11-01","texto":"Hoje é uma nova chance de fazer diferente."},{"id":"imp20261102","data":"2026-11-02","texto":"Um passo de cada vez ainda é avançar."},{"id":"imp20261103","data":"2026-11-03","texto":"Você não precisa ser perfeito, só precisa começar."},{"id":"imp20261104","data":"2026-11-04","texto":"A disciplina de hoje é a liberdade de amanhã."},{"id":"imp20261105","data":"2026-11-05","texto":"Acorde com propósito e durma com gratidão."},{"id":"imp20261106","data":"2026-11-06","texto":"Essa fase vai passar, e você vai sair dela mais forte."},{"id":"imp20261107","data":"2026-11-07","texto":"Tudo bem não estar bem o tempo todo."},{"id":"imp20261108","data":"2026-11-08","texto":"Respire fundo. Você já superou dias piores."},{"id":"imp20261109","data":"2026-11-09","texto":"Cair faz parte. Levantar é escolha sua."},{"id":"imp20261110","data":"2026-11-10","texto":"Às vezes descansar também é progresso."},{"id":"imp20261111","data":"2026-11-11","texto":"Você é suficiente do jeito que é."},{"id":"imp20261112","data":"2026-11-12","texto":"Não se compare: cada um tem o seu tempo."},{"id":"imp20261113","data":"2026-11-13","texto":"Trate-se com a mesma gentileza que oferece aos outros."},{"id":"imp20261114","data":"2026-11-14","texto":"Seu valor não depende da opinião de ninguém."},{"id":"imp20261115","data":"2026-11-15","texto":"Cuide de você. Ninguém faz isso melhor."},{"id":"imp20261116","data":"2026-11-16","texto":"Grandes conquistas são feitas de pequenas vitórias diárias."},{"id":"imp20261117","data":"2026-11-17","texto":"O sucesso é a soma de esforços repetidos todos os dias."},{"id":"imp20261118","data":"2026-11-18","texto":"Não desista do que você quer só porque está demorando."},{"id":"imp20261119","data":"2026-11-19","texto":"Quem planta com paciência colhe com alegria."},{"id":"imp20261120","data":"2026-11-20","texto":"Faça hoje o que o seu futuro vai agradecer."},{"id":"imp20261121","data":"2026-11-21","texto":"Agradeça pelo que você tem enquanto trabalha pelo que quer."},{"id":"imp20261122","data":"2026-11-22","texto":"A felicidade está nas pequenas coisas."},{"id":"imp20261123","data":"2026-11-23","texto":"Sorria: isso muda o seu dia e o de quem está ao lado."},{"id":"imp20261124","data":"2026-11-24","texto":"Menos cobrança, mais carinho consigo mesmo."},{"id":"imp20261125","data":"2026-11-25","texto":"A vida é feita de recomeços. Aproveite cada um."},{"id":"imp20261126","data":"2026-11-26","texto":"Acredite no processo, mesmo quando o resultado ainda não aparece."},{"id":"imp20261127","data":"2026-11-27","texto":"Você é mais forte do que imagina."},{"id":"imp20261128","data":"2026-11-28","texto":"Pequenos progressos ainda são progressos."},{"id":"imp20261129","data":"2026-11-29","texto":"Escolha a paz em vez de ter razão."},{"id":"imp20261130","data":"2026-11-30","texto":"O melhor ainda está por vir."},{"id":"cp20261201","data":"2026-12-01","texto":"Hoje é uma nova chance de fazer diferente."},{"id":"cp20261202","data":"2026-12-02","texto":"Um passo de cada vez ainda é avançar."},{"id":"cp20261203","data":"2026-12-03","texto":"Você não precisa ser perfeito, só precisa começar."},{"id":"cp20261204","data":"2026-12-04","texto":"A disciplina de hoje é a liberdade de amanhã."},{"id":"cp20261205","data":"2026-12-05","texto":"Acorde com propósito e durma com gratidão."},{"id":"cp20261206","data":"2026-12-06","texto":"Essa fase vai passar, e você vai sair dela mais forte."},{"id":"cp20261207","data":"2026-12-07","texto":"Tudo bem não estar bem o tempo todo."},{"id":"cp20261208","data":"2026-12-08","texto":"Respire fundo. Você já superou dias piores."},{"id":"cp20261209","data":"2026-12-09","texto":"Cair faz parte. Levantar é escolha sua."},{"id":"cp20261210","data":"2026-12-10","texto":"Às vezes descansar também é progresso."},{"id":"cp20261211","data":"2026-12-11","texto":"Você é suficiente do jeito que é."},{"id":"cp20261212","data":"2026-12-12","texto":"Não se compare: cada um tem o seu tempo."},{"id":"cp20261213","data":"2026-12-13","texto":"Trate-se com a mesma gentileza que oferece aos outros."},{"id":"cp20261214","data":"2026-12-14","texto":"Seu valor não depende da opinião de ninguém."},{"id":"cp20261215","data":"2026-12-15","texto":"Cuide de você. Ninguém faz isso melhor."},{"id":"cp20261216","data":"2026-12-16","texto":"Grandes conquistas são feitas de pequenas vitórias diárias."},{"id":"cp20261217","data":"2026-12-17","texto":"O sucesso é a soma de esforços repetidos todos os dias."},{"id":"cp20261218","data":"2026-12-18","texto":"Não desista do que você quer só porque está demorando."},{"id":"cp20261219","data":"2026-12-19","texto":"Quem planta com paciência colhe com alegria."},{"id":"cp20261220","data":"2026-12-20","texto":"Faça hoje o que o seu futuro vai agradecer."},{"id":"cp20261221","data":"2026-12-21","texto":"Agradeça pelo que você tem enquanto trabalha pelo que quer."},{"id":"cp20261222","data":"2026-12-22","texto":"A felicidade está nas pequenas coisas."},{"id":"cp20261223","data":"2026-12-23","texto":"Sorria: isso muda o seu dia e o de quem está ao lado."},{"id":"cp20261224","data":"2026-12-24","texto":"Menos cobrança, mais carinho consigo mesmo."},{"id":"cp20261225","data":"2026-12-25","texto":"A vida é feita de recomeços. Aproveite cada um."},{"id":"cp20261226","data":"2026-12-26","texto":"Acredite no processo, mesmo quando o resultado ainda não aparece."},{"id":"cp20261227","data":"2026-12-27","texto":"Você é mais forte do que imagina."},{"id":"cp20261228","data":"2026-12-28","texto":"Pequenos progressos ainda são progressos."},{"id":"cp20261229","data":"2026-12-29","texto":"Escolha a paz em vez de ter razão."},{"id":"cp20261230","data":"2026-12-30","texto":"O melhor ainda está por vir."},{"id":"cp20261231","data":"2026-12-31","texto":"Hoje é uma nova chance de fazer diferente."},{"id":"cp20270101","data":"2027-01-01","texto":"Hoje é uma nova chance de fazer diferente."},{"id":"cp20270102","data":"2027-01-02","texto":"Um passo de cada vez ainda é avançar."},{"id":"cp20270103","data":"2027-01-03","texto":"Você não precisa ser perfeito, só precisa começar."},{"id":"cp20270104","data":"2027-01-04","texto":"A disciplina de hoje é a liberdade de amanhã."},{"id":"cp20270105","data":"2027-01-05","texto":"Acorde com propósito e durma com gratidão."},{"id":"cp20270106","data":"2027-01-06","texto":"Essa fase vai passar, e você vai sair dela mais forte."},{"id":"cp20270107","data":"2027-01-07","texto":"Tudo bem não estar bem o tempo todo."},{"id":"cp20270108","data":"2027-01-08","texto":"Respire fundo. Você já superou dias piores."},{"id":"cp20270109","data":"2027-01-09","texto":"Cair faz parte. Levantar é escolha sua."},{"id":"cp20270110","data":"2027-01-10","texto":"Às vezes descansar também é progresso."},{"id":"cp20270111","data":"2027-01-11","texto":"Você é suficiente do jeito que é."},{"id":"cp20270112","data":"2027-01-12","texto":"Não se compare: cada um tem o seu tempo."},{"id":"cp20270113","data":"2027-01-13","texto":"Trate-se com a mesma gentileza que oferece aos outros."},{"id":"cp20270114","data":"2027-01-14","texto":"Seu valor não depende da opinião de ninguém."},{"id":"cp20270115","data":"2027-01-15","texto":"Cuide de você. Ninguém faz isso melhor."},{"id":"cp20270116","data":"2027-01-16","texto":"Grandes conquistas são feitas de pequenas vitórias diárias."},{"id":"cp20270117","data":"2027-01-17","texto":"O sucesso é a soma de esforços repetidos todos os dias."},{"id":"cp20270118","data":"2027-01-18","texto":"Não desista do que você quer só porque está demorando."},{"id":"cp20270119","data":"2027-01-19","texto":"Quem planta com paciência colhe com alegria."},{"id":"cp20270120","data":"2027-01-20","texto":"Faça hoje o que o seu futuro vai agradecer."},{"id":"cp20270121","data":"2027-01-21","texto":"Agradeça pelo que você tem enquanto trabalha pelo que quer."},{"id":"cp20270122","data":"2027-01-22","texto":"A felicidade está nas pequenas coisas."},{"id":"cp20270123","data":"2027-01-23","texto":"Sorria: isso muda o seu dia e o de quem está ao lado."},{"id":"cp20270124","data":"2027-01-24","texto":"Menos cobrança, mais carinho consigo mesmo."},{"id":"cp20270125","data":"2027-01-25","texto":"A vida é feita de recomeços. Aproveite cada um."},{"id":"cp20270126","data":"2027-01-26","texto":"Acredite no processo, mesmo quando o resultado ainda não aparece."},{"id":"cp20270127","data":"2027-01-27","texto":"Você é mais forte do que imagina."},{"id":"cp20270128","data":"2027-01-28","texto":"Pequenos progressos ainda são progressos."},{"id":"cp20270129","data":"2027-01-29","texto":"Escolha a paz em vez de ter razão."},{"id":"cp20270130","data":"2027-01-30","texto":"O melhor ainda está por vir."},{"id":"cp20270131","data":"2027-01-31","texto":"Hoje é uma nova chance de fazer diferente."}],"avisos":[{"id":"av20261128","data":"2026-11-28","texto":"Amanhã teremos palestra às 10h. Compareça!!!"},{"id":"av20261130","data":"2026-11-30","texto":"Obrigado por acessar o aplicativo!\nNavegue à vontade por todas as telas e depois nos conte a sua opinião."},{"id":"av20261201","data":"2026-12-01","texto":"Feliz 2027!!!!"}],"avalcfg":{}}</script>
 <script id="main">
 (function(){
   const MNAMES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
-  const MONTHS=[];for(let y=2026,mo=11;y<2028;){const mm=String(mo).padStart(2,"0");const last=new Date(y,mo,0).getDate();MONTHS.push({key:`${y}-${mm}`,y,mo,label:`${MNAMES[mo-1]} ${y}`,min:`${y}-${mm}-01`,max:`${y}-${mm}-${last}`});mo++;if(mo>12){mo=1;y++}}
+  const MONTHS=[];for(let y=2026,mo=11;y<2029;){const mm=String(mo).padStart(2,"0");const last=new Date(y,mo,0).getDate();MONTHS.push({key:`${y}-${mm}`,y,mo,label:`${MNAMES[mo-1]} ${y}`,min:`${y}-${mm}-01`,max:`${y}-${mm}-${last}`});mo++;if(mo>12){mo=1;y++}}
   const now=new Date();const nowKey=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
   let month=MONTHS.some(m=>m.key===nowKey)?nowKey:MONTHS[0].key;
   try{const sm=sessionStorage.getItem("month");if(sm&&MONTHS.some(m=>m.key===sm))month=sm}catch(e){}
   const WD=["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
   const MABBR=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
-  let state; try{state=JSON.parse(document.getElementById("data").textContent)}catch(e){state={palestras:[],noticias:[]}}
-  state.palestras=state.palestras||[]; state.noticias=state.noticias||[]; state.horarios=state.horarios||[]; state.config=state.config||{}; state.mensagens=state.mensagens||[];
+  const SB=(window.supabase&&window.supabase.createClient)?window.supabase.createClient("https://otkigsfoeijvpdqdthzf.supabase.co","sb_publishable_QF60f3IMQTOh5xoDOF-DDg_X9dg30-B"):null;
+  function normState(s){s=s||{};s.palestras=s.palestras||[];s.noticias=s.noticias||[];s.horarios=s.horarios||[];s.config=s.config||{};s.mensagens=s.mensagens||[];s.avisos=s.avisos||[];s.avalcfg=s.avalcfg||{};
+    s.palestras.forEach(p=>{if(!p.tipo)p.tipo="presencial"});s.horarios.forEach(h=>{if(!Array.isArray(h.dias))h.dias=h.dia?[h.dia]:[];delete h.dia});return s}
+  let state; try{state=JSON.parse(document.getElementById("data").textContent)}catch(e){state={}}
+  state=normState(state);
+  let palFilter="todas";try{const pf=sessionStorage.getItem("pfilter");if(["todas","presencial","virtual"].includes(pf))palFilter=pf}catch(_){}
   let msgDay=null;
   let vibSent=null;
   const WDS=["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado","Domingo"];
   state.horarios.forEach(h=>{if(!Array.isArray(h.dias))h.dias=h.dia?[h.dia]:[];delete h.dia});
   const diasTxt=ds=>{const n=[...ds].sort((a,b)=>WDS.indexOf(a)-WDS.indexOf(b)).map(d=>d.replace("-feira",""));return n.length>1?n.slice(0,-1).join(", ")+" e "+n[n.length-1]:(n[0]||"")};
   const firstDay=h=>Math.min(...h.dias.map(d=>WDS.indexOf(d)),9);
-  let isAdmin=false, unlocked=false, loginOpen=false, loginErr="", visitorPreview=false, editing=null, armed=null, busy=false;
-  let tab="mensagem"; try{const t=sessionStorage.getItem("tab");if(t)tab=t}catch(e){}
+  let isAdmin=true, unlocked=false, loginOpen=false, loginErr="", visitorPreview=false, editing=null, armed=null, busy=false;
+  let tab="inicio"; try{const t=sessionStorage.getItem("tab");if(t)tab=t}catch(e){}
   if(location.hash==="#noticias")tab="noticias";
   const app=document.getElementById("app");
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -199,43 +339,24 @@ textarea{min-height:90px;resize:vertical}
     return out+esc(raw.slice(last));
   }
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const CFG=window.NABEM_CONFIG||{};
-  const SB_URL=String(CFG.supabaseUrl||"").replace(/\/+$/,""), SB_KEY=String(CFG.supabaseKey||"");
-  const sbReady=!!(SB_URL&&SB_KEY&&!/COLE/i.test(SB_KEY));
-  let adminPass="";
-  function sbHeaders(){const h={"apikey":SB_KEY,"Content-Type":"application/json"};if(/^eyJ/.test(SB_KEY))h["Authorization"]="Bearer "+SB_KEY;return h}
-  async function rpc(fn,body){
-    const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:"POST",headers:sbHeaders(),body:JSON.stringify(body)});
-    if(!r.ok)throw{code:"http",status:r.status};
-    return r.json();
-  }
-  async function loadRemote(){
-    if(!sbReady)return;
-    try{
-      const r=await fetch(`${SB_URL}/rest/v1/nabem_informa?id=eq.1&select=dados`,{headers:sbHeaders(),cache:"no-store"});
-      if(!r.ok)return;
-      const rows=await r.json();const d=rows&&rows[0]&&rows[0].dados;
-      if(d&&Array.isArray(d.palestras)){
-        state=d;state.palestras=state.palestras||[];state.noticias=state.noticias||[];state.horarios=state.horarios||[];state.config=state.config||{};state.mensagens=state.mensagens||[];
-        state.horarios.forEach(h=>{if(!Array.isArray(h.dias))h.dias=h.dia?[h.dia]:[];delete h.dia});
-        if(!editing)render();
-      }
-    }catch(e){}
-  }
+  const PASS_HASH="3fd04721c54e83d932808046a33f3bf4a278a067a55c078c598bc68e3b5d0b9a";
+    async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
   const canEditNow=()=>isAdmin&&unlocked&&!visitorPreview;
 
   function toast(msg){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 
   function palestraForm(p,monthKey){
-    const m=MONTHS.find(x=>x.key===monthKey);const v=p||{data:"",hora:"",palestra:"",palestrante:""};const id=p?p.id:"new-"+monthKey;
+    const m=MONTHS.find(x=>x.key===monthKey);const v=p||{data:"",hora:"",palestra:"",palestrante:"",tipo:"presencial",link:""};const id=p?p.id:"new-"+monthKey;const virt=v.tipo==="virtual";
     return `<form class="editor" data-kind="palestra" data-id="${esc(id)}" data-month="${monthKey}">
       <div class="fields">
-        <label>Data<input type="date" id="f-data-${esc(id)}" name="data" required min="${m.min}" max="${m.max}" value="${esc(v.data)}"></label>
+        <label>Data<input type="date" id="f-data-${esc(id)}" name="data" required min="${MONTHS[0].min}" max="${MONTHS[MONTHS.length-1].max}" value="${esc(v.data)}"></label>
         <label>Dia da semana<span class="weekday" data-wd>${esc(weekday(v.data))||"—"}</span></label>
         <label>Horário<input type="time" id="f-hora-${esc(id)}" name="hora" required value="${esc(v.hora||"")}"></label>
       </div>
       <label>Palestra<input id="f-pal-${esc(id)}" name="palestra" required maxlength="200" value="${esc(v.palestra)}" placeholder="Tema da palestra"></label>
-      <label>Palestrante<input id="f-pte-${esc(id)}" name="palestrante" required maxlength="120" value="${esc(v.palestrante)}" placeholder="Nome de quem vai falar"></label>
+      <label>Palestrante<input id="f-pte-${esc(id)}" name="palestrante" maxlength="120" value="${esc(v.palestrante)}" placeholder="Nome de quem vai falar"></label>
+      <fieldset class="days"><legend>Tipo</legend><div class="daychips"><label class="daychip"><input type="radio" id="f-tp-${esc(id)}" name="tipo" value="presencial"${virt?"":" checked"}><span>Presencial</span></label><label class="daychip"><input type="radio" id="f-tv-${esc(id)}" name="tipo" value="virtual"${virt?" checked":""}><span>Virtual</span></label></div></fieldset>
+      <label data-linkrow${virt?"":" hidden"}>Link da transmissão (opcional)<input id="f-lk-${esc(id)}" name="link" inputmode="url" maxlength="500" value="${esc(v.link||"")}" placeholder="Ex.: link do YouTube, Zoom ou Meet"></label>
       <p class="formerr" hidden></p>
       <div class="actions"><button type="button" class="btn" data-act="cancel">Cancelar</button><button type="submit" class="btn primary">${p?"Salvar alterações":"Adicionar palestra"}</button></div>
     </form>`;
@@ -243,6 +364,7 @@ textarea{min-height:90px;resize:vertical}
   function noticiaForm(n,monthKey){
     const v=n||{frente:"",noticia:""};const id=n?n.id:"new-"+monthKey;
     return `<form class="editor" data-kind="noticia" data-id="${esc(id)}" data-month="${monthKey}">
+      <label>Mês<select id="f-mes-${esc(id)}" name="mes">${MONTHS.map(m=>`<option value="${m.key}"${m.key===(n?n.mes:monthKey)?" selected":""}>${m.label}</option>`).join("")}</select></label>
       <label>Frente<input id="f-fr-${esc(id)}" name="frente" required maxlength="80" value="${esc(v.frente)}" placeholder="Ex.: Evangelização, Assistência social"></label>
       <label>Notícia<textarea id="f-nt-${esc(id)}" name="noticia" required maxlength="2000" placeholder="Texto da notícia">${esc(v.noticia)}</textarea></label>
       <div class="linkhelp"><button type="button" class="btn" data-act="linkopen">Inserir link</button><small>Endereços colados no texto (https://… ou www…) também viram link.</small></div>
@@ -252,27 +374,28 @@ textarea{min-height:90px;resize:vertical}
     </form>`;
   }
   function horarioForm(h){
-    const v=h||{atividade:"",dias:[],inicio:"",fim:""};const id=h?h.id:"new-horario";
+    const v=h||{atividade:"",dias:[],inicio:"",fim:"",obs:""};const id=h?h.id:"new-horario";
     const acts=[...new Set(state.horarios.map(x=>x.atividade))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
     return `<form class="editor" data-kind="horario" data-id="${esc(id)}" data-month="horario">
       <label>Atividade<input id="f-at-${esc(id)}" name="atividade" required maxlength="120" list="atividades" value="${esc(v.atividade)}" placeholder="Ex.: Passe, Evangelização infantil"></label>
       <datalist id="atividades">${acts.map(a=>`<option value="${esc(a)}"></option>`).join("")}</datalist>
       <fieldset class="days"><legend>Dias da semana</legend><div class="daychips">${WDS.map((d,i)=>`<label class="daychip"><input type="checkbox" id="f-d${i}-${esc(id)}" name="dias" value="${d}"${v.dias.includes(d)?" checked":""}><span>${d.slice(0,3)}</span></label>`).join("")}</div></fieldset>
       <div class="fields">
-        <label>Horário inicial<input type="time" id="f-ini-${esc(id)}" name="inicio" required value="${esc(v.inicio)}"></label>
-        <label>Horário término<input type="time" id="f-fim-${esc(id)}" name="fim" required value="${esc(v.fim)}"></label>
+        <label>Horário inicial<input type="time" id="f-ini-${esc(id)}" name="inicio" value="${esc(v.inicio)}"></label>
+        <label>Horário término<input type="time" id="f-fim-${esc(id)}" name="fim" value="${esc(v.fim)}"></label>
       </div>
+      <label>Observação (opcional)<input id="f-hobs-${esc(id)}" name="obs" maxlength="200" value="${esc(v.obs||"")}" placeholder="Ex.: Unidade 1, ou um telefone para informações"></label>
       <p class="formerr" hidden></p>
       <div class="actions"><button type="button" class="btn" data-act="cancel">Cancelar</button><button type="submit" class="btn primary">${h?"Salvar alterações":"Adicionar horário"}</button></div>
     </form>`;
   }
   function renderHorarios(){
     const items=[...state.horarios].sort((a,b)=>a.atividade.localeCompare(b.atividade,"pt-BR")||firstDay(a)-firstDay(b)||a.inicio.localeCompare(b.inicio));
-    let prev=null;
+    let prev=null,prevObs=null;
     const rows=items.map(h=>{
       if(editing===h.id){prev=null;return horarioForm(h)}
-      const first=h.atividade!==prev;prev=h.atividade;
-      return `<div class="row hrow${first?" first":""}"><div class="body">${first?`<h3>${esc(h.atividade)}</h3>`:""}<p class="slot"><span>${esc(diasTxt(h.dias))}</span><b>${esc(h.inicio)} – ${esc(h.fim)}</b></p></div>${rowActions("horario",h.id)}</div>`;
+      const first=h.atividade!==prev;prev=h.atividade;if(first)prevObs=null;const showObs=h.obs&&h.obs!==prevObs;prevObs=h.obs||null;
+      return `<div class="row hrow${first?" first":""}"><div class="body">${first?`<h3>${esc(h.atividade)}</h3>`:""}${h.dias.length?`<p class="slot"><span>${esc(diasTxt(h.dias))}</span>${h.inicio?`<b>${esc(h.inicio)} – ${esc(h.fim)}</b>`:""}</p>`:""}${showObs?`<p class="hobs">${linkify(h.obs)}</p>`:""}</div>${rowActions("horario",h.id)}</div>`;
     }).join("");
     const adding=editing==="new-horario";
     const inner=rows+(adding?horarioForm(null):"");
@@ -284,35 +407,51 @@ textarea{min-height:90px;resize:vertical}
     if(!canEditNow())return"";
     return `<div class="actions"><button class="btn" data-act="edit" data-kind="${kind}" data-id="${esc(id)}" ${busy?"disabled":""}>Editar</button><button class="btn danger${armed===id?" armed":""}" data-act="del" data-kind="${kind}" data-id="${esc(id)}" ${busy?"disabled":""}>${armed===id?"Confirmar exclusão":"Excluir"}</button></div>`;
   }
+  let palPast=false,palLimit=10,notPast=false,palMonth=null,notMonth=null;
+  function horaTxt(h){if(!h)return"";const[H,M]=h.split(":");return `às ${+H}h${M&&M!=="00"?M:""}`}
+  function dayLabel(d){const t=todayISO();const tm=new Date();tm.setDate(tm.getDate()+1);const p=x=>String(x).padStart(2,"0");const tom=`${tm.getFullYear()}-${p(tm.getMonth()+1)}-${p(tm.getDate())}`;const[,m,dd]=d.split("-").map(Number);const base=`${weekday(d)}, ${dd} de ${MNAMES[m-1].toLowerCase()}`;return d===t?`Hoje · ${base}`:d===tom?`Amanhã · ${base}`:base}
+  function palRow(p){
+    if(editing===p.id)return palestraForm(p,"pal");
+    const[,mm,dd]=p.data.split("-");
+    return `<div class="row"><div class="date"><b>${dd}</b><small>${MABBR[+mm-1]}</small></div><div class="body"><span class="frente">${esc(dayLabel(p.data))}${p.hora?` ${esc(horaTxt(p.hora))}`:""}</span><h3>${esc(p.palestra)}</h3>${p.palestrante?`<p>${esc(p.palestrante)}</p>`:""}<div class="ptipo">${p.tipo==="virtual"?`<span class="tipo tipo-v">Virtual</span>${p.link?`<a class="btn assistir" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">Assistir online</a>`:""}`:`<span class="tipo tipo-p">Presencial</span>`}</div></div>${rowActions("palestra",p.id)}</div>`;
+  }
+  function groupByMonth(items,rowFn,keyFn,cls){let html="",cur=null,buf="";const flush=()=>{if(cur)html+=`<h3 class="mgroup">${cur}</h3><div class="list${cls?" "+cls:""}">${buf}</div>`;buf=""};
+    items.forEach(it=>{const[y,m]=keyFn(it).split("-").map(Number);const lab=`${MNAMES[m-1]} de ${y}`;if(lab!==cur){flush();cur=lab}buf+=rowFn(it)});flush();return html}
   function renderPalestras(){
-    return MONTHS.filter(m=>m.key===month).map(m=>{
-      const items=state.palestras.filter(p=>(p.data||"").startsWith(m.key)).sort((a,b)=>a.data.localeCompare(b.data)||(a.hora||"").localeCompare(b.hora||""));
-      const rows=items.map(p=>{
-        if(editing===p.id)return palestraForm(p,m.key);
-        const[,mm,dd]=p.data.split("-");
-        return `<div class="row"><div class="date"><b>${dd}</b><small>${MABBR[+mm-1]}</small></div>
-          <div class="body"><span class="frente">${esc(weekday(p.data))}${p.hora?` · <span class="hora">${esc(p.hora)}</span>`:""}</span><h3>${esc(p.palestra)}</h3>${p.palestrante?`<p>${esc(p.palestrante)}</p>`:""}</div>${rowActions("palestra",p.id)}</div>`;
-      }).join("");
-      const adding=editing==="new-"+m.key;
-      let inner=rows+(adding?palestraForm(null,m.key):"");
-      const list=inner?`<div class="list">${inner}</div>`:`<div class="empty">Nenhuma palestra agendada para ${m.label.toLowerCase()}.</div>`;
-      const add=canEditNow()&&!adding?`<button class="btn addbtn" data-act="add" data-month="${m.key}" ${busy?"disabled":""}>+ Adicionar palestra</button>`:"";
-      return `<section class="month" aria-labelledby="h-p-${m.key}"><div class="month-head"><h2 id="h-p-${m.key}">${m.label}</h2><span>${items.length} ${items.length===1?"palestra":"palestras"}</span></div>${list}${add}</section>`;
-    }).join("");
+    const today=todayISO();
+    const all=state.palestras.filter(p=>palFilter==="todas"||(p.tipo||"presencial")===palFilter).sort((a,b)=>a.data.localeCompare(b.data)||(a.hora||"").localeCompare(b.hora||""));
+    const curKey=today.slice(0,7);
+    const mkeys=[...new Set(state.palestras.map(p=>p.data.slice(0,7)))].filter(k=>k>=curKey).sort();
+    if(palMonth&&!mkeys.includes(palMonth))palMonth=null;
+    const mgrid=`<p class="mlabel">Escolha o mês:</p><div class="mgrid" role="group" aria-label="Escolher mês">${[["","Próximas","a partir de hoje"]].concat(mkeys.map(k=>{const[y,m]=k.split("-").map(Number);const n=state.palestras.filter(p=>p.data.startsWith(k)).length;return[k,MNAMES[m-1],`${y} · ${n} ${n===1?"palestra":"palestras"}`]})).map(([k,l,sub])=>`<button class="mbtn" data-palmonth="${k}" aria-pressed="${!palPast&&(palMonth||"")===k}">${l}<small>${sub}</small></button>`).join("")}</div>`;
+    const list=palPast?all.filter(p=>p.data<today).reverse():palMonth?all.filter(p=>p.data.startsWith(palMonth)):all.filter(p=>p.data>=today);
+    const shown=palMonth?list:list.slice(0,palLimit);
+    const filt=`<div class="pfilter" role="group" aria-label="Mostrar palestras">${[["todas","Todas"],["presencial","Presenciais"],["virtual","Virtuais"]].map(([k,l])=>`<button class="mchip" data-pfilter="${k}" aria-pressed="${palFilter===k}">${l}</button>`).join("")}</div>`;
+    const adding=editing==="new-pal";
+    const addBtn=canEditNow()&&!adding?`<button class="btn addbtn addtop" data-act="add" data-month="pal" ${busy?"disabled":""}>+ Adicionar palestra</button>`:"";
+    const form=adding?`<div class="list">${palestraForm(null,"pal")}</div>`:"";
+    const body=shown.length?groupByMonth(shown,palRow,p=>p.data.slice(0,7)):`<div class="empty">${palPast?"Nenhuma palestra anterior.":"Nenhuma próxima palestra cadastrada."}</div>`;
+    const more=!palMonth&&list.length>palLimit?`<button class="btn wide" data-act="palmore">Ver mais palestras</button>`:"";
+    const toggle=`<button class="btn wide" data-act="palpast">${palPast?"‹ Voltar às próximas palestras":"Ver palestras anteriores"}</button>`;
+    const ttl=palPast?"Palestras anteriores":palMonth?`Palestras de ${MNAMES[+palMonth.slice(5)-1].toLowerCase()} de ${palMonth.slice(0,4)}`:"Próximas palestras";
+    return `<section class="month" aria-labelledby="h-pal">${mgrid}<h2 class="sectitle" id="h-pal">${ttl}</h2>${filt}${addBtn}${form}${body}${more}${toggle}</section>`;
   }
   function renderNoticias(){
-    return MONTHS.filter(m=>m.key===month).map(m=>{
-      const items=state.noticias.filter(n=>n.mes===m.key);
-      const rows=items.map(n=>{
-        if(editing===n.id)return noticiaForm(n,m.key);
-        return `<div class="row"><div class="body"><span class="frente">${esc(n.frente)}</span><p>${linkify(n.noticia)}</p></div>${rowActions("noticia",n.id)}</div>`;
-      }).join("");
-      const adding=editing==="new-"+m.key;
-      const inner=rows+(adding?noticiaForm(null,m.key):"");
-      const list=inner?`<div class="list news">${inner}</div>`:`<div class="empty">Nenhuma notícia publicada em ${m.label.toLowerCase()}.</div>`;
-      const add=canEditNow()&&!adding?`<button class="btn addbtn" data-act="add" data-month="${m.key}" ${busy?"disabled":""}>+ Adicionar notícia</button>`:"";
-      return `<section class="month" aria-labelledby="h-n-${m.key}"><div class="month-head"><h2 id="h-n-${m.key}">${m.label}</h2><span>${items.length} ${items.length===1?"notícia":"notícias"}</span></div>${list}${add}</section>`;
-    }).join("");
+    const cur=MONTHS.some(m=>m.key===nowKey)?nowKey:MONTHS[0].key;
+    const keys=[...new Set(state.noticias.map(n=>n.mes))].sort();
+    const fut=keys.filter(k=>k>=cur);
+    if(notMonth&&!fut.includes(notMonth))notMonth=null;
+    const ngrid=`<p class="mlabel">Escolha o mês:</p><div class="mgrid" role="group" aria-label="Escolher mês">${[["","Atuais","deste mês em diante"]].concat(fut.map(k=>{const[y,m]=k.split("-").map(Number);const n=state.noticias.filter(x=>x.mes===k).length;return[k,MNAMES[m-1],`${y} · ${n} ${n===1?"notícia":"notícias"}`]})).map(([k,l,sub])=>`<button class="mbtn" data-notmonth="${k}" aria-pressed="${!notPast&&(notMonth||"")===k}">${l}<small>${sub}</small></button>`).join("")}</div>`;
+    const ks=notPast?keys.filter(k=>k<cur).reverse():notMonth?[notMonth]:fut;
+    const adding=editing==="new-"+cur;
+    const addBtn=canEditNow()&&!adding?`<button class="btn addbtn addtop" data-act="add" data-month="${cur}" ${busy?"disabled":""}>+ Adicionar notícia</button>`:"";
+    const form=adding?`<div class="list news">${noticiaForm(null,cur)}</div>`:"";
+    const rowN=n=>editing===n.id?noticiaForm(n,n.mes):`<div class="row"><div class="body"><span class="frente">${esc(n.frente)}</span><p>${linkify(n.noticia)}</p></div>${rowActions("noticia",n.id)}</div>`;
+    const items=ks.flatMap(k=>state.noticias.filter(n=>n.mes===k));
+    const body=items.length?groupByMonth(items,rowN,n=>n.mes,"news"):`<div class="empty">${notPast?"Nenhuma notícia anterior.":"Nenhuma notícia neste momento."}</div>`;
+    const toggle=`<button class="btn wide" data-act="notpast">${notPast?"‹ Voltar às notícias atuais":"Ver notícias anteriores"}</button>`;
+    const nttl=notPast?"Notícias anteriores":notMonth?`Notícias de ${MNAMES[+notMonth.slice(5)-1].toLowerCase()} de ${notMonth.slice(0,4)}`:"Notícias";
+    return `<section class="month" aria-labelledby="h-not">${ngrid}<h2 class="sectitle" id="h-not">${nttl}</h2>${addBtn}${form}${body}${toggle}</section>`;
   }
   function countFor(k){return tab==="palestras"?state.palestras.filter(p=>(p.data||"").startsWith(k)).length:state.noticias.filter(n=>n.mes===k).length}
   function monthBar(){
@@ -361,56 +500,286 @@ textarea{min-height:90px;resize:vertical}
     if(!vis.length)return `<section class="month"><div class="empty">Nenhuma mensagem publicada ainda.</div></section>`;
     let i=vis.findIndex(m=>m.data===msgDay);if(i<0)i=vis.length-1;
     const cur=vis[i],prev=vis[i-1],next=vis[i+1],isToday=cur.data===today;
-    return `<section class="month" aria-labelledby="h-msg"><article class="msgcard">
+    return `<section class="month" aria-labelledby="h-msg"><h2 class="sectitle">Mensagem do dia</h2><article class="msgcard">
       <p class="msgdate"><span id="h-msg">${isToday?"Mensagem de hoje":"Mensagem do dia"}</span>${esc(fmtLong(cur.data))}</p>
-      <div class="msgtext">${linkify(cur.texto)}</div>
+      <div class="msgtext" id="msgtxt">${linkify(cur.texto)}</div>
+      <div class="msgshare"><p class="msgshare-t">Gostou? Compartilhe esta mensagem com quem você gosta:</p>
+        <a class="btn bigbtn" href="https://wa.me/?text=${encodeURIComponent(msgShareText(cur))}" target="_blank" rel="noopener noreferrer">Enviar pelo WhatsApp ›</a>
+        <button class="btn" data-act="copymsg">Copiar mensagem</button>
+        <p class="linkalert" style="margin:0">Ao tocar em Enviar pelo WhatsApp, será solicitado que abra o link.</p>
+      </div>
       <nav class="msgnav" aria-label="Outros dias">
-        ${prev?`<button class="btn" data-msgday="${prev.data}" aria-label="Mensagem anterior, ${esc(fmtLong(prev.data))}">‹ ${esc(fmtShort(prev.data))}</button>`:`<span></span>`}
-        ${!isToday&&vis[vis.length-1].data===today?`<button class="btn" data-msgday="${today}">Hoje</button>`:""}
-        ${next?`<button class="btn" data-msgday="${next.data}" aria-label="Próxima mensagem, ${esc(fmtLong(next.data))}">${esc(fmtShort(next.data))} ›</button>`:`<span></span>`}
+        ${prev?`<button class="btn" data-msgday="${prev.data}" aria-label="Mensagem anterior, ${esc(fmtLong(prev.data))}">‹ Mensagem anterior</button>`:`<span></span>`}
+        ${!isToday&&vis[vis.length-1].data===today?`<button class="btn" data-msgday="${today}">Voltar para a mensagem de hoje</button>`:""}
+        ${next?`<button class="btn" data-msgday="${next.data}" aria-label="Próxima mensagem, ${esc(fmtLong(next.data))}">Próxima mensagem ›</button>`:`<span></span>`}
       </nav></article></section>`;
   }
   const SLIDES=["Apresentação do NABEM","Quem somos","Nossa essência","Quem atendemos","Projeto Casa do Caminho","Visita aos hansenianos","Famílias de São Paulo e Vale do Ribeira","Campanhas NABEM","Centro de Convivência","Nossas atividades","Nossas atividades, continuação","2025 em números","Como se engajar na causa","Contatos e endereços"];
   let slideIdx=0;
+  const AVAL=[{k:"bazar",l:"Bazar, Cantina e Livraria",u:"https://forms.gle/7eaeDzEt8uWsH6Jo7"},{k:"palestras",l:"Palestras",u:"https://forms.gle/2rPTmKQjnJmcaDDS6"},{k:"orientacoes",l:"Orientações",u:"https://forms.gle/e9QUrpcY2x3RZ4XK8"},{k:"sugestoes",l:"Sugestões",u:"https://forms.gle/fqLnWjvTHbwL8TTP9"}];
+  let avalSel="";
+  const GF="https://docs.google.com/forms/d/e/";
+  const RATE1=["Não gostei","Gostei","Fantástica"];
+  const AVF={
+    bazar:{u:GF+"1FAIpQLSdxj_uZf0sXfZh_e83OS8aI2kx_oQ4g7jsVkyI7UjSU15G0gw/formResponse",thanks:"Obrigado pela sua avaliação! Sua opinião nos ajuda a melhorar.",f:[
+      {k:"area",e:"268060974",t:"Qual área você quer avaliar?",type:"choice",o:["Bazar","Cantina","Livraria"],req:1},
+      {k:"nota",e:"1429107194",t:"Minha avaliação",type:"rate",o:RATE1,req:1},
+      {k:"txt",e:"1049678688",t:"Quero dizer que (opcional)",type:"text"},
+      {k:"mail",e:"452796393",t:"Seu e-mail, se quiser se identificar (opcional)",type:"email"}]},
+    palestras:{u:GF+"1FAIpQLScq3At6M5dG4tPrW-5l7iSBy3lmYbfesfosGzlLSUBwc4hcSg/formResponse",thanks:"Obrigado pela sua avaliação! Sua opinião nos ajuda a melhorar.",f:[
+      {k:"local",e:"903936284",t:"Qual palestra você quer avaliar?",type:"choice",o:["Palestra Virtual","Unidade 1 - Salão Principal","CH","Cornélio","Energização","Nha Maria","Harmonização","P3E","Sintonia"],req:1},
+      {k:"data",t:"Data da palestra",type:"date",req:1,mes:"1486296185",dia:"1318265644"},
+      {k:"nota",e:"770771556",t:"Minha avaliação",type:"rate",o:["Não Gostei","Gostei","Fantástica"],req:1},
+      {k:"txt",e:"1314730719",t:"Quero dizer que (opcional)",type:"text"},
+      {k:"mail",e:"122932439",t:"Seu e-mail, se quiser se identificar (opcional)",type:"email"}]},
+    orientacoes:{u:GF+"1FAIpQLSfKL2AM1kcLnUxwLsTGbNFUONGhK15y5QiAXqrcPZeD7Th5qQ/formResponse",thanks:"Obrigado pela sua avaliação! Sua opinião nos ajuda a melhorar.",f:[
+      {k:"orient",e:"268060974",t:"Nome do orientador",type:"select",o:["Angela Marins Pinto","Carmen Mercedes Filippini","Cármen Nazareth S. P. de Oliveira","Cláudia Monteiro de B. Alonso Todaro","Denise Ribeiro Gonçalves","Elenice Dinardi","Elizeth Marcos Corona","Izabel Cristina Gallo","Marcello Colaciopo","Maria Cristina Bezerra Ribeiro","Maria Isabel Botoni","Marlene Pereira","Regina Maria Castelhano","Regina Maria Petrocelli Vasques","Ricardo Rossato","Rosana Oliveira Camps","Rosana Tavares","Rosiris Ordonhez Branco","Silvana Catarina Scattolin","Valmir Doja"],req:1},
+      {k:"nota",e:"1429107194",t:"Minha avaliação",type:"rate",o:RATE1,req:1},
+      {k:"txt",e:"1049678688",t:"Quero dizer que (opcional)",type:"text"},
+      {k:"mail",e:"452796393",t:"Seu e-mail, se quiser se identificar (opcional)",type:"email"}]},
+    sugestoes:{u:GF+"1FAIpQLSca4HTbQ4pcoWnJ48kDts0E80P4UGXFasrYA43Z3RWriurhKQ/formResponse",thanks:"Obrigado pela sua sugestão! Ela nos ajuda a melhorar a Casa.",f:[
+      {k:"txt",e:"1049678688",t:"Sua sugestão",type:"text",req:1},
+      {k:"mail",e:"452796393",t:"Seu e-mail, se quiser se identificar (opcional)",type:"email"}]}
+  };
+  let avalVals={},avalSent=null;
+  state.avalcfg=state.avalcfg||{};
+  const avOpts=(k,f)=>{const c=state.avalcfg[k]&&state.avalcfg[k][f.k];return c&&Array.isArray(c.o)&&c.o.length?c.o:f.o};
+  const avTitle=(k,f)=>{const c=state.avalcfg[k]&&state.avalcfg[k][f.k];return c&&c.t?c.t:f.t};
+  const AVLAB={bazar:"Bazar, Cantina e Livraria",palestras:"Palestras",orientacoes:"Orientações",sugestoes:"Sugestões"};
+  function renderAvalEdit(){
+    const blocks=Object.keys(AVF).map(k=>{
+      const fs=AVF[k].f.map(f=>{
+        const tid=`ave-${k}-${f.k}-t`,oid=`ave-${k}-${f.k}-o`;
+        const hasO=f.type==="choice"||f.type==="rate"||f.type==="select";
+        return `<div class="avedit-f"><label for="${tid}">Pergunta<input id="${tid}" data-avet="${k}|${f.k}" maxlength="150" value="${esc(avTitle(k,f))}"></label>${hasO?`<label for="${oid}">Opções (uma por linha)<textarea id="${oid}" data-aveo="${k}|${f.k}" rows="${Math.min(12,avOpts(k,f).length+1)}">${esc(avOpts(k,f).join("\n"))}</textarea></label>`:""}</div>`;
+      }).join("");
+      return `<fieldset class="avedit"><legend>${esc(AVLAB[k])}</legend>${fs}</fieldset>`;
+    }).join("");
+    return `<section class="month" aria-labelledby="h-ave"><div class="aval">
+      <button class="btn" data-act="avback">‹ Voltar às avaliações</button>
+      <h2 id="h-ave">Editar avaliações</h2>
+      <p class="linkalert"><b>Importante:</b> as opções precisam ser escritas <b>exatamente iguais</b> às do formulário do Google (mesmas letras, acentos e maiúsculas). Ao incluir, trocar ou excluir uma opção aqui, faça a mesma mudança no formulário. Se não, a resposta não chega na planilha.</p>
+      <p>O texto das perguntas pode ser mudado livremente: ele só aparece no aplicativo.</p>
+      <form id="avedit-form" class="avform">${blocks}
+      <p class="formerr" id="aveerr" hidden></p>
+      <div class="actions"><button type="button" class="btn" data-act="avback">Cancelar</button><button type="submit" class="btn primary" ${busy?"disabled":""}>Salvar alterações</button></div></form>
+    </div></section>`;
+  }
+  function avalMissing(k){const F=AVF[k],v=avalVals[k]||{};return F.f.filter(f=>f.req&&!String(v[f.k]||"").trim()).map(f=>avTitle(k,f).replace(/ \(opcional\)$/,"").replace(/\?$/,""))}
+  function avalLink(k){
+    if(avalMissing(k).length)return null;
+    const F=AVF[k],v=avalVals[k]||{},q=new URLSearchParams();
+    F.f.forEach(f=>{const val=String(v[f.k]||"").trim();if(!val)return;
+      if(f.type==="date"){const[y,m,d]=val.split("-");q.set("entry."+f.mes,MNAMES[+m-1]);q.set("entry."+f.dia,d)}
+      else q.set("entry."+f.e,val)});
+    q.set("submit","Submit");return F.u+"?"+q.toString();
+  }
+  function avalField(k,f,v){
+    const id=`av-${k}-${f.k}`;const ft=avTitle(k,f),fo=avOpts(k,f);
+    if(f.type==="choice"||f.type==="rate")return `<fieldset class="avq"><legend>${esc(ft)}</legend><div class="avopts${f.type==="rate"?" rate":""}">${fo.map(x=>`<button type="button" class="avopt" data-avopt="${f.k}" data-val="${esc(x)}" aria-pressed="${v[f.k]===x}">${esc(x)}</button>`).join("")}</div></fieldset>`;
+    if(f.type==="select")return `<label class="avq" for="${id}">${esc(ft)}<select id="${id}" data-avf="${f.k}"><option value="">Toque para escolher</option>${fo.map(x=>`<option${v[f.k]===x?" selected":""}>${esc(x)}</option>`).join("")}</select></label>`;
+    if(f.type==="date")return `<label class="avq" for="${id}">${esc(ft)}<input type="date" id="${id}" data-avf="${f.k}" value="${esc(v[f.k]||"")}"></label>`;
+    if(f.type==="email")return `<label class="avq" for="${id}">${esc(ft)}<input type="email" inputmode="email" autocomplete="email" id="${id}" data-avf="${f.k}" maxlength="120" value="${esc(v[f.k]||"")}"></label>`;
+    return `<label class="avq" for="${id}">${esc(ft)}<textarea id="${id}" data-avf="${f.k}" maxlength="1500">${esc(v[f.k]||"")}</textarea></label>`;
+  }
+  function renderAvaliacao(){
+    if(avalSel==="__edit"&&canEditNow())return renderAvalEdit();
+    if(!avalSel||!AVF[avalSel]){
+      return `<section class="month" aria-labelledby="h-aval"><div class="aval">
+      <h2 id="h-aval">Queremos te ouvir</h2>
+      <p>Sua opinião nos ajuda a melhorar. Toque no assunto que você quer avaliar.</p>
+      <div class="avalbtns">${AVAL.map(x=>`<button class="btn bigbtn" data-aval="${x.k}">${esc(x.l)} ›</button>`).join("")}</div>
+      ${canEditNow()?`<button class="btn wide" data-act="avedit">Editar perguntas e opções das avaliações</button>`:""}
+    </div></section>`;
+    }
+    const k=avalSel,F=AVF[k],lab=AVAL.find(x=>x.k===k).l;
+    const v=avalVals[k]||(avalVals[k]={});
+    if(F.f.some(f=>f.type==="date")&&!v.data)v.data=todayISO();
+    if(avalSent){
+      return `<section class="month" aria-labelledby="h-aval"><div class="vibok" role="status"><blockquote>${esc(F.thanks)}</blockquote><button class="btn" data-act="avback">‹ Voltar às opções de avaliação</button></div></section>`;
+    }
+    const link=avalLink(k);
+    return `<section class="month" aria-labelledby="h-aval"><div class="aval">
+      <button class="btn" data-act="avback">‹ Escolher outro assunto</button>
+      <h2 id="h-aval">${esc(lab)}</h2>
+      <div class="avform">${F.f.map(f=>avalField(k,f,v)).join("")}</div>
+      <p class="formerr" id="averr" hidden></p>
+      <p class="linkalert">Ao tocar em <b>Enviar avaliação</b>, será solicitado que abra o link do formulário.</p>
+      <a class="btn bigbtn vibsend" id="avsend" ${link?`href="${esc(link)}"`:`aria-disabled="true" tabindex="0"`} target="_blank" rel="noopener noreferrer">Enviar avaliação</a>
+    </div></section>`;
+  }
+  function avalRefreshLink(){const a=document.getElementById("avsend");if(!a||!avalSel)return;const l=avalLink(avalSel);if(l){a.href=l;a.removeAttribute("aria-disabled")}else{a.removeAttribute("href");a.setAttribute("aria-disabled","true")}const er=document.getElementById("averr");if(er)er.hidden=true}
   function selPix(){const el=document.getElementById("pixkey");if(!el)return;const r=document.createRange();r.selectNodeContents(el);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}
   function renderDoe(){
     return `<section class="month" aria-labelledby="h-doe"><article class="doe">
-      <h2 id="h-doe">Sua doação transforma vidas</h2>
+      <h2 id="h-doe">Como colaborar</h2>
       <p>Desde 1979, o NABEM acolhe quem precisa com assistência, orientação e carinho. Tudo isso só é possível porque pessoas como você escolhem fazer parte dessa corrente do bem.</p>
-      <p>Cada doação, de qualquer valor, vira alimento na mesa, roupa para o frio, brinquedo para uma criança e esperança para quem passa por dias difíceis. Não é preciso muito: o que importa é o gesto de partilhar.</p>
-      <p>A caridade é o caminho que aproxima os corações. Venha caminhar conosco.</p>
+      <h3 class="ajuda-t">Como você pode ajudar:</h3>
+      <ul class="ajuda">
+        <li><span class="aj-ico" aria-hidden="true">🥫</span><span><b>Alimentos:</b> todos os meses atendemos 250 famílias com cestas básicas, 3 toneladas por mês, e cada doação faz diferença na mesa de alguém.</span></li>
+        <li><span class="aj-ico" aria-hidden="true">👕</span><span><b>Roupas em bom estado:</b> distribuímos 27 mil peças de roupas que ajudam crianças e adultos na nossa Campanha de Agasalho, aquecendo quem mais precisa nos dias frios.</span></li>
+        <li><span class="aj-ico" aria-hidden="true">💙</span><span><b>PIX:</b> sua contribuição ajuda a manter todas as atividades de Assistência Social da Casa. Conheça nosso trabalho na apresentação abaixo!</span></li>
+        <li><span class="aj-ico" aria-hidden="true">📅</span><span><b>Quer conhecer a nossa Casa?</b> Toque no botão abaixo e veja quando estamos abertos para receber a sua visita.<br><button class="btn aj-btn" data-tab="horarios">Ver Horários da Casa ›</button></span></li>
+      </ul>
       <div class="pix"><span class="pix-label">PIX · celular</span><span class="pix-key" id="pixkey">(11) 97970-0259</span><span class="pix-name">Núcleo Assistencial Bezerra de Menezes</span><button class="btn primary" data-act="copypix">Copiar chave PIX</button></div>
-      <div class="gal"><h3>Conheça o NABEM</h3><p class="galhint">Arraste para o lado ou use as setas para ver a apresentação.</p><div class="slides" id="slides" tabindex="0" aria-label="Apresentação do NABEM">${SLIDES.map((t,i)=>`<div class="slide sl${i+1}" role="img" aria-label="Slide ${i+1} de ${SLIDES.length}: ${t}"></div>`).join("")}</div>
+      <div class="gal"><h3>Conheça o NABEM</h3><p class="galhint">Toque em um slide para ver em tela cheia, ou use as setas para passar.</p><div class="slides" id="slides" tabindex="0" aria-label="Apresentação do NABEM">${SLIDES.map((t,i)=>`<div class="slide sl${i+1}" role="img" aria-label="Slide ${i+1} de ${SLIDES.length}: ${t}"></div>`).join("")}</div>
         <div class="galnav"><button class="btn arrow" data-slide="-1" aria-label="Slide anterior">‹</button><span id="slcount" aria-live="polite">${slideIdx+1} / ${SLIDES.length}</span><button class="btn arrow" data-slide="1" aria-label="Próximo slide">›</button></div></div>
-      <div class="visit"><h3>Venha nos conhecer</h3><p>Para visitar a Casa, agende pelo WhatsApp <b class="tel">(11) 97970-0259</b>.</p><a class="btn" href="https://wa.me/5511979700259?text=${encodeURIComponent("Olá! Gostaria de agendar uma visita ao NABEM.")}" target="_blank" rel="noopener noreferrer">Agendar visita pelo WhatsApp</a></div>
-      <p class="doe-thanks">Obrigado por fazer parte dessa história!</p>
     </article></section>`;
   }
   function renderVibracoes(){
     let body;
     if(vibSent){
-      body=`<div class="vibok" role="status"><blockquote>Recebemos o seu pedido de vibração. Ele será incluído em nossas preces. Seguimos juntos em pensamento e confiança!</blockquote><p class="vibok-tip">Seu pedido foi enviado. Se nenhuma página de confirmação abriu, <a href="${esc(vibSent.link)}" target="_blank" rel="noopener noreferrer">toque aqui</a> para enviar.</p><button class="btn" data-act="vibnew">Fazer outro pedido</button></div>`;
+      body=`<div class="vibok" role="status"><blockquote>Recebemos o seu pedido de vibração. Ele será incluído em nossas preces. Seguimos juntos em pensamento e confiança!</blockquote><button class="btn" data-act="vibnew">Fazer outro pedido</button></div>`;
     }else{
-      body=`<form class="vibform" id="vibform" novalidate><p class="vibintro">Informe seu nome e endereço para que possamos incluí-lo nas vibrações da Casa. Se quiser, deixe uma observação. A data e a hora do pedido são registradas automaticamente.</p>
+      body=`<form class="vibform" id="vibform" novalidate><p class="vibintro">Informe seu nome e uma referência para que possamos incluí-lo nas vibrações da Casa. Se quiser, deixe uma observação. A data e a hora do pedido são registradas automaticamente.</p>
         <label>Nome<input id="vib-nome" name="nome" required maxlength="120" autocomplete="name" placeholder="Nome completo"></label>
-        <label>Endereço<input id="vib-end" name="endereco" required maxlength="200" autocomplete="street-address" placeholder="Rua, número, bairro, cidade"></label>
+        <label>Referência<input id="vib-end" name="endereco" required maxlength="200" autocomplete="off" placeholder="Ex.: bairro e cidade, ou hospital"></label>
         <label>Observação <span class="opt">(opcional)</span><textarea id="vib-obs" name="obs" maxlength="1000" placeholder="Algo que queira nos contar"></textarea></label>
         <p class="formerr" hidden></p>
+        <p class="linkalert">Ao tocar em <b>Enviar pedido</b>, será solicitado que abra o link do formulário.</p>
         <a class="btn primary vibsend" id="vibsend" tabindex="0" aria-disabled="true" target="_blank" rel="noopener noreferrer">Enviar pedido</a></form>`;
     }
     return `<section class="month" aria-labelledby="h-vib"><div class="month-head"><h2 id="h-vib">Vibrações</h2></div>${body}</section>`;
   }
+  const ICO=p=>`<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const ICONS={mensagem:ICO('<path d="M4 5h16v11H9l-5 4z"/>'),vibracoes:ICO('<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'),palestras:ICO('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),noticias:ICO('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>'),horarios:ICO('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'),avaliacao:ICO('<path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2l.9-5.5-4-3.9 5.5-.8z"/>'),doe:ICO('<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M4 13h16M12 9v11M12 9c-2-4-6-3-5 0M12 9c2-4 6-3 5 0"/>')};
+  const SECTIONS=[{k:"mensagem",t:"Mensagem do dia",d:"Uma palavra de conforto para hoje"},{k:"vibracoes",t:"Pedido de vibração",d:"Peça vibrações para você ou para alguém"},{k:"palestras",t:"Palestras",d:"Próximas palestras presenciais e virtuais"},{k:"noticias",t:"Notícias",d:"O que está acontecendo na Casa"},{k:"horarios",t:"Horários da Casa",d:"Dias e horários das atividades"},{k:"avaliacao",t:"Queremos te ouvir",d:"Dê a sua opinião sobre a Casa"},{k:"doe",t:"Como colaborar",d:"Ajude o NABEM com uma doação"}];
+  const GUIDE={avisos:"Cadastre um aviso com a data em que ele deve aparecer. No dia e no horário escolhidos, ele aparece numa janela quando a pessoa abre o aplicativo. Sem horário, aparece o dia todo.",mensagem:"Leia a mensagem de hoje. Para ver mensagens de outros dias, use os botões abaixo da mensagem.",vibracoes:"Escreva seu nome e uma referência e toque no botão azul “Enviar pedido”.",palestras:"Veja as próximas palestras. Nas palestras virtuais, toque em “Assistir online” para acompanhar.",noticias:"Fique por dentro do que está acontecendo na Casa.",horarios:"Veja os dias e horários de cada atividade da Casa.",avaliacao:"Toque no assunto, responda as perguntas e toque em “Enviar avaliação”.",doe:"Para doar por PIX, toque em “Copiar chave PIX” e cole no aplicativo do seu banco."};
+  let zoomLv=1;try{zoomLv=parseFloat(localStorage.getItem("zoomlv"))||1}catch(_){}
+  const applyZoom=()=>document.documentElement.style.setProperty("--z",String(zoomLv));applyZoom();
+  function avisoForm(a){
+    const v=a||{data:todayISO(),texto:"",ini:"",fim:""};const id=a?a.id:"new-aviso";
+    return `<form class="editor" data-kind="aviso" data-id="${esc(id)}" data-month="aviso">
+      <div class="fields"><label>Dia em que o aviso aparece<input type="date" id="f-adata-${esc(id)}" name="data" required value="${esc(v.data)}"></label>
+      <label>Dia da semana<span class="weekday" data-wd>${esc(weekday(v.data))||"—"}</span></label></div>
+      <div class="fields"><label>Aparece a partir de (hora)<input type="time" name="ini" value="${esc(v.ini||"")}"></label><label>Até (hora)<input type="time" name="fim" value="${esc(v.fim||"")}"></label></div>
+      <p class="msghint" style="margin:0">Deixe as horas em branco para o aviso aparecer o dia todo.</p>
+      <label>Aviso<textarea id="f-atxt-${esc(id)}" name="texto" required maxlength="600" placeholder="Ex.: Amanhã teremos palestra às 10h. Compareça!">${esc(v.texto)}</textarea></label>
+      <p class="formerr" hidden></p>
+      <div class="actions"><button type="button" class="btn" data-act="cancel">Cancelar</button><button type="submit" class="btn primary">${a?"Salvar alterações":"Adicionar aviso"}</button></div>
+    </form>`;
+  }
+  function renderAvisos(){
+    const today=todayISO();
+    const all=[...state.avisos].sort((a,b)=>b.data.localeCompare(a.data)||(a.ini||"00:00").localeCompare(b.ini||"00:00"));const now=nowHM();
+    const rows=all.map(a=>{
+      if(editing===a.id)return avisoForm(a);
+      const tag=a.data===today&&avisoNaJanela(a,now)?`<span class="chip chip-hoje">No ar agora</span>`:a.data===today?`<span class="chip chip-hoje">Hoje</span>`:a.data>today?`<span class="chip">Agendado</span>`:`<span class="chip">Já passou</span>`;
+      return `<div class="row"><div class="body"><span class="frente">${esc(fmtLong(a.data))} · ${esc(avisoHorario(a))} ${tag}</span><p>${linkify(a.texto)}</p></div>${rowActions("aviso",a.id)}</div>`;
+    }).join("");
+    const adding=editing==="new-aviso";
+    const inner=(adding?avisoForm(null):"")+rows;
+    const list=inner?`<div class="list news">${inner}</div>`:`<div class="empty">Nenhum aviso cadastrado.</div>`;
+    const add=!adding?`<button class="btn addbtn addtop" data-act="add" data-month="aviso" ${busy?"disabled":""}>+ Adicionar aviso</button>`:"";
+    return `<section class="month" aria-labelledby="h-avi"><h2 class="sectitle" id="h-avi">Avisos do dia</h2>${add}${list}</section>`;
+  }
+  function nowHM(){const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+  function avisoNaJanela(a,hm){return hm>=(a.ini||"00:00")&&hm<=(a.fim||"23:59")}
+  function avisoHorario(a){if(!a.ini&&!a.fim)return "o dia todo";if(a.ini&&a.fim)return `das ${a.ini} às ${a.fim}`;return a.ini?`a partir das ${a.ini}`:`até as ${a.fim}`}
+  let avisoShown=false;
+  function closeAviso(){const o=document.getElementById("avisopop");if(o){try{localStorage.setItem("avisovisto",o.dataset.key)}catch(_){}o.remove()}}
+  function showAviso(){
+    if(avisoShown)return;const hm=nowHM();const a=state.avisos.find(x=>x.data===todayISO()&&avisoNaJanela(x,hm));if(!a)return;
+    const key=a.id+"|"+a.data+"|"+(a.ini||"")+"|"+(a.fim||"")+"|"+a.texto.length;let seen="";try{seen=localStorage.getItem("avisovisto")||""}catch(_){}
+    if(seen===key)return;avisoShown=true;
+    const o=document.createElement("div");o.id="avisopop";o.className="avisopop";o.dataset.key=key;
+    o.innerHTML=`<div class="avisobox" role="dialog" aria-modal="true" aria-labelledby="avisottl"><p class="avisokick">${esc(fmtLong(a.data))}</p><h2 id="avisottl">Aviso de hoje</h2><p class="avisotxt">${linkify(a.texto)}</p><button class="btn bigbtn" data-aviso="close">Fechar</button></div>`;
+    document.body.appendChild(o);const b=o.querySelector("button");b&&b.focus();
+  }
+  document.addEventListener("click",e=>{if(e.target.closest&&(e.target.closest('[data-aviso="close"]')||e.target.id==="avisopop"))closeAviso()});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("avisopop"))closeAviso()});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!document.getElementById("avisopop")){avisoShown=false;showAviso()}});
+
+  SECTIONS.push({k:"compartilhar",t:"Compartilhe o aplicativo",d:"Envie para amigos e familiares"});
+  SECTIONS.push({k:"chegar",t:"Como chegar",d:"Endereço, mapa e telefones da Casa"});
+  ICONS.chegar=ICO('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>');
+  ICONS.compartilhar=ICO('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>');
+  GUIDE.chegar="Toque em “Abrir no Google Maps” para ver o caminho até a Casa.";
+  GUIDE.compartilhar="Envie o aplicativo para quem você gosta. Toque em “Enviar pelo WhatsApp” e escolha a pessoa.";
+  GUIDE.instalar="Siga os passos abaixo uma única vez. Depois, é só tocar no ícone na tela do seu celular.";
+  const APP_URL="https://nabemsp.click/Informa";
+  const END_TXT="Av. Prefeito Fábio Prado, 15 – Jardim Vila Mariana – São Paulo – SP";
+  const END_Q=encodeURIComponent("Av. Prefeito Fábio Prado, 15, Vila Mariana, São Paulo - SP, 04116-000");
+  let lastTab="";
+  const SHOW_TIP=false;
+  let instOk=false;try{instOk=localStorage.getItem("instok")==="1"}catch(_){}
+  const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  function msgShareText(m){return `💙 Mensagem do dia – NABEM\n${fmtLong(m.data)}\n\n${m.texto}\n\nReceba uma mensagem todos os dias no aplicativo NABEM-INFORMA: ${APP_URL}`}
+  function copyText(txt,b,okLabel,origLabel,selId){
+    const ok=()=>{if(b){b.textContent=okLabel;setTimeout(()=>{b.textContent=origLabel},2500)}};
+    const fb=()=>{const el=document.getElementById(selId);if(el){const r=document.createRange();r.selectNodeContents(el);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}toast("Selecione e copie o texto destacado")};
+    try{navigator.clipboard.writeText(txt).then(ok,fb)}catch(_){fb()}
+  }
+  function renderChegar(){
+    return `<section class="month" aria-labelledby="h-che"><article class="doe">
+      <h2 id="h-che">Como chegar</h2>
+      <div class="pix"><span class="pix-label">Endereço</span><span class="end-txt" id="endtxt">${esc(END_TXT)}</span></div>
+      <div class="cbtns">
+        <a class="btn bigbtn" href="https://www.google.com/maps/search/?api=1&amp;query=${END_Q}" target="_blank" rel="noopener noreferrer">Abrir no Google Maps ›</a>
+        <a class="btn bigbtn alt" href="https://waze.com/ul?q=${END_Q}&amp;navigate=yes" target="_blank" rel="noopener noreferrer">Abrir no Waze ›</a>
+        <button class="btn" data-act="copyend">Copiar endereço</button>
+      </div>
+      <div class="visit"><h3>🚇 Como chegar de metrô</h3>
+        <ol style="margin:0;padding-left:1.3em;line-height:1.5">
+          <li>Pegue a <b>Linha 1 – Azul</b> do metrô e desça na <b>Estação Vila Mariana</b>.</li>
+          <li>Saia da estação e caminhe cerca de <b>450 metros</b> (6 a 8 minutos) até a <b>Av. Prefeito Fábio Prado, 15</b>, no Jardim Vila Mariana.</li>
+          <li>Se tiver dúvida no caminho, toque no botão <b>Abrir no Google Maps</b> acima. Ele mostra o trajeto a pé, passo a passo, a partir de onde você estiver.</li>
+        </ol>
+      </div>
+      <div class="visit"><h3>Telefones</h3>
+        <p>Telefone: <b class="tel">(11) 5571-3686</b></p>
+        <p>WhatsApp: <b class="tel">(11) 97970-0259</b></p>
+        <a class="btn bigbtn" href="https://wa.me/5511979700259" target="_blank" rel="noopener noreferrer">Conversar pelo WhatsApp ›</a>
+      </div>
+      <p class="linkalert">Ao tocar nos botões, será solicitado que abra o link.</p>
+    </article></section>`;
+  }
+  function renderCompartilhar(){
+    const msg=`Conheça o NABEM-INFORMA, o aplicativo do NABEM: mensagem do dia, pedido de vibração, palestras, horários e muito mais. Acesse: ${APP_URL}`;
+    return `<section class="month" aria-labelledby="h-comp"><article class="doe">
+      <h2 id="h-comp">Compartilhe o aplicativo</h2>
+      <p>Ajude o NABEM a chegar a mais pessoas. Envie o aplicativo para amigos e familiares.</p>
+      <a class="btn bigbtn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer">Enviar pelo WhatsApp ›</a>
+      <div class="pix"><span class="pix-label">Endereço do aplicativo</span><span class="end-txt" id="applink">${APP_URL.replace("https://","")}</span><button class="btn primary" data-act="copylink">Copiar endereço</button></div>
+      <div class="qrbox"><div class="qrimg" role="img" aria-label="QR code do aplicativo NABEM-INFORMA"></div><p>Está com alguém ao seu lado? Mostre este código e peça para a pessoa apontar a câmera do celular.</p></div>
+      <button class="btn wide" data-tab="instalar">Como salvar o aplicativo na tela inicial ›</button>
+    </article></section>`;
+  }
+  function renderInstalar(){
+    const ios=`<div class="inst"><h3>iPhone (Safari)</h3><ol>
+      <li>Toque no botão <b>Compartilhar</b> (o quadrado com uma seta para cima), na barra de baixo da tela.</li>
+      <li>Role as opções e toque em <b>“Adicionar à Tela de Início”</b>.</li>
+      <li>Se quiser, troque o nome para <b>NABEM-INFORMA</b> e toque em <b>“Adicionar”</b>. Pronto: o aplicativo fica na tela do seu celular.</li></ol></div>`;
+    const andr=`<div class="inst"><h3>Android (Chrome)</h3><ol>
+      <li>Toque nos <b>três pontinhos</b> (⋮), no canto de cima da tela.</li>
+      <li>Toque em <b>“Adicionar à tela inicial”</b> ou <b>“Instalar app”</b>.</li>
+      <li>Se quiser, troque o nome para <b>NABEM-INFORMA</b> e toque em <b>“Adicionar”</b>. Pronto: o aplicativo fica na tela do seu celular.</li></ol></div>`;
+    return `<section class="month" aria-labelledby="h-inst"><article class="doe">
+      <h2 id="h-inst">Salve o aplicativo no seu celular</h2>
+      <p>A opção <b>“Adicionar à tela de início”</b> (ou <b>“Instalar app”</b>) é do próprio navegador do seu celular. Ela cria um ícone na tela do celular e, ao tocar nele, o NABEM-INFORMA abre direto, sem precisar procurar o link ou o QR code de novo.</p>
+      ${isIOS?ios+andr:andr+ios}
+      <p class="linkalert">Abriu o aplicativo pelo WhatsApp? A opção pode não aparecer. Toque nos três pontinhos (ou no ícone de navegador), escolha <b>“Abrir no navegador”</b> (Chrome ou Safari) e depois siga os passos acima.</p>
+      <div class="inst"><h3>Bom saber</h3><ul class="instnotes">
+        <li>O desenho do ícone é escolhido pelo celular e pode não ser o logo do NABEM. O que importa é o nome: <b>NABEM-INFORMA</b>.</li>
+        <li>Ao tocar no ícone, o aplicativo abre com uma barra do Claude no topo. Isso é normal.</li>
+        <li>Tudo o que a Casa atualizar aparece sozinho: não é preciso salvar de novo.</li>
+      </ul></div>
+    </article></section>`;
+  }
+  function renderHome(){return `${(instOk||!SHOW_TIP)?"":`<div class="instbanner" role="note"><p><b>Dica:</b> salve o aplicativo na tela inicial do seu celular e abra com um toque.</p><div class="actions"><button class="btn primary" data-tab="instalar">Ver como fazer</button><button class="btn" data-act="instclose">Agora não</button></div></div>`}<nav class="home" aria-label="Menu principal">${SECTIONS.map(x=>`<button class="homebtn${x.k===lastTab?" last":""}" data-tab="${x.k}"><span class="hico">${ICONS[x.k]}</span><span class="htxt"><b>${x.t}</b><small>${x.d}</small></span><span class="harr" aria-hidden="true">›</span></button>`).join("")}${canEditNow()?`<button class="homebtn homeadm" data-tab="avisos"><span class="hico">${ICO('<path d="M12 4a6 6 0 0 0-6 6v4l-2 3h16l-2-3v-4a6 6 0 0 0-6-6zM10 20a2 2 0 0 0 4 0"/>')}</span><span class="htxt"><b>Avisos do dia</b><small>Só o administrador vê: aviso que aparece ao abrir o app</small></span><span class="harr" aria-hidden="true">›</span></button>`:""}</nav>`}
   function render(){
-    const login=isAdmin&&!unlocked?(loginOpen?`<form class="adminbar login" id="loginform"><label class="sr" for="adm-pass">Senha do administrador</label><input type="password" id="adm-pass" name="senha" placeholder="Senha do administrador" autocomplete="current-password" required><button type="submit" class="btn primary">Entrar</button><button type="button" class="btn" data-act="logincancel">Cancelar</button>${loginErr?`<p class="formerr" role="alert">${esc(loginErr)}</p>`:""}</form>`:`<button class="btn adminlink" data-act="loginopen">Área do administrador</button>`):"";
+    const login=isAdmin&&!unlocked?(loginOpen?`<form class="adminbar login" id="loginform"><label class="sr" for="adm-mail">E-mail do administrador</label><input type="email" id="adm-mail" name="email" placeholder="E-mail do administrador" autocomplete="username" required><label class="sr" for="adm-pass">Senha do administrador</label><input type="password" id="adm-pass" name="senha" placeholder="Senha" autocomplete="current-password" required><button type="submit" class="btn primary">Entrar</button><button type="button" class="btn" data-act="logincancel">Cancelar</button>${loginErr?`<p class="formerr" role="alert">${esc(loginErr)}</p>`:""}</form>`:""):"";
     const admin=isAdmin&&unlocked?`<div class="adminbar"><span class="pill">${visitorPreview?"Visão do visitante":"Administrador"}</span>
       <button class="btn" data-act="mode">${visitorPreview?"Voltar a editar":"Ver como visitante"}</button><button class="btn" data-act="logout">Sair</button></div>`:login;
-    app.innerHTML=`<div class="wrap"><header><div class="logo" role="img" aria-label="Logo do NABEM, Núcleo Assistencial Bezerra de Menezes"></div><h1>NABEM-INFORMA</h1><p>Mensagens, palestras, notícias, horários e vibrações da Casa</p>${admin}</header>
-      <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="${tab==="mensagem"}" data-tab="mensagem">Mensagem do dia</button><button class="tab" role="tab" aria-selected="${tab==="vibracoes"}" data-tab="vibracoes">Vibrações</button><button class="tab" role="tab" aria-selected="${tab==="palestras"}" data-tab="palestras">Palestras</button><button class="tab" role="tab" aria-selected="${tab==="noticias"}" data-tab="noticias">Notícias</button><button class="tab" role="tab" aria-selected="${tab==="horarios"}" data-tab="horarios">Horários</button><button class="tab" role="tab" aria-selected="${tab==="doe"}" data-tab="doe">Doe</button></div>
-      ${tab==="horarios"||tab==="vibracoes"||tab==="mensagem"||tab==="doe"?"":monthBar()}
-      <div role="tabpanel">${tab==="doe"?renderDoe():tab==="mensagem"?renderMensagens():tab==="vibracoes"?renderVibracoes():tab==="horarios"?renderHorarios():tab==="palestras"?renderPalestras():renderNoticias()}</div></div>`;
+    const home=!SECTIONS.some(x=>x.k===tab)&&!(tab==="avisos"&&canEditNow())&&tab!=="instalar";
+    const body=home?renderHome():tab==="chegar"?renderChegar():tab==="compartilhar"?renderCompartilhar():tab==="instalar"?renderInstalar():tab==="avisos"?renderAvisos():tab==="avaliacao"?renderAvaliacao():tab==="doe"?renderDoe():tab==="mensagem"?renderMensagens():tab==="vibracoes"?renderVibracoes():tab==="horarios"?renderHorarios():tab==="palestras"?renderPalestras():renderNoticias();
+    const back=`<button class="btn back" data-tab="inicio">‹ Voltar ao início</button>`;
+    app.innerHTML=`<div class="wrap"><div class="fontctl" role="group" aria-label="Tamanho da letra"><span>Tamanho da letra</span><button class="btn" data-zoom="-1" aria-label="Diminuir letra">A−</button><button class="btn" data-zoom="1" aria-label="Aumentar letra">A+</button></div><header class="${home?"":"compact"}">${isAdmin&&!unlocked&&!loginOpen?`<button class="logo logobtn" data-act="loginopen" aria-label="Logo do NABEM. Toque para entrar como administrador"></button>`:`<div class="logo" role="img" aria-label="Logo do NABEM, Núcleo Assistencial Bezerra de Menezes"></div>`}<h1>NABEM-INFORMA</h1>${home?`<p>Bem-vindo! Toque em uma das opções abaixo.</p>`:""}${admin}</header>
+      ${home?"":back+`<p class="guide">${GUIDE[tab]}</p>`}
+      <main>${body}</main>
+      ${home?"":`<div class="backbottom">${back}</div>`}</div>`;
     const sls=document.getElementById("slides");if(sls)sls.scrollLeft=slideIdx*sls.clientWidth;
-    const bar=document.getElementById("months"),sel=bar&&bar.querySelector('[aria-pressed="true"]');if(sel)bar.scrollLeft=sel.offsetLeft-bar.offsetLeft-(bar.clientWidth-sel.offsetWidth)/2;
-    const f=app.querySelector("form.editor");if(f){const first=f.querySelector("input,textarea");first&&first.focus()}
+    const f=app.querySelector("form.editor");if(f){const first=f.querySelector("input,textarea,select");first&&first.focus()}
   }
 
   function buildDoc(){
@@ -418,39 +787,53 @@ textarea{min-height:90px;resize:vertical}
     const reset=":root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}";
     const link=document.querySelector('link[rel="stylesheet"]');
     return `<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>${reset}</style></head><body>`+
-      `<title>NABEM-INFORMA</title>\n${link?link.outerHTML:""}\n<style>${(document.querySelector("body style")||{textContent:""}).textContent}</style>\n<div id="app"></div>\n`+
-      `<script type="application/json" id="data">${json}<\/script>\n<script id="main">${document.getElementById("main").textContent}<\/script></body></html>`;
+      `<title>NABEM-INFORMA Fácil</title>\n${link?link.outerHTML:""}\n<style id="appcss">${(document.getElementById("appcss")||{textContent:""}).textContent}</style>\n<div id="app"></div>\n`+
+      `<script type="application/json" id="data">${json}<\/script>\n<script id="main">${document.getElementById("main").textContent}<\/script>`;
   }
   async function save(msg){
     busy=true;render();
     try{
-      if(!sbReady)throw{code:"no_config"};
-      const ok=await rpc("nabem_salvar",{senha:adminPass,dados:state});
-      busy=false;
-      if(ok!==true){unlocked=false;adminPass="";editing=null;render();toast("Senha não confere. Entre de novo na área do administrador.");return}
-      render();toast(msg);
+      if(!SB)throw new Error("offline");
+      const {error}=await SB.from("app_state").update({data:state}).eq("id",1).select("id").single();
+      if(error)throw error;
+      busy=false;toast(msg);render();
     }catch(e){
-      busy=false;
-      if(e&&e.code==="no_config"){render();toast("Banco de dados não configurado (arquivo config.js).");return}
-      toast("Não foi possível salvar. Confira a internet e tente de novo.");render();
+      busy=false;toast("Não foi possível salvar. Verifique a internet e se você entrou como administrador.");render();
     }
   }
 
   app.addEventListener("click",e=>{
     const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.zoom){zoomLv=Math.round(Math.min(1.6,Math.max(1,zoomLv+0.15*(+b.dataset.zoom)))*100)/100;toast("Tamanho da letra: "+Math.round(zoomLv*100)+"%");try{localStorage.setItem("zoomlv",String(zoomLv))}catch(_){}applyZoom();return}
     if(b.dataset.act==="copypix"){const k="11979700259";const ok=()=>{b.textContent="Chave copiada";setTimeout(()=>{b.textContent="Copiar chave PIX"},2500)};
       try{navigator.clipboard.writeText(k).then(ok,()=>{selPix();toast("Selecione e copie a chave")})}catch(_){selPix();toast("Selecione e copie a chave")}return}
     if(b.dataset.slide){const el=document.getElementById("slides");if(!el)return;slideIdx=Math.max(0,Math.min(SLIDES.length-1,slideIdx+ +b.dataset.slide));el.scrollTo({left:slideIdx*el.clientWidth,behavior:"smooth"});const c=document.getElementById("slcount");if(c)c.textContent=`${slideIdx+1} / ${SLIDES.length}`;return}
+    if(b.dataset.pfilter){palFilter=b.dataset.pfilter;editing=null;try{sessionStorage.setItem("pfilter",palFilter)}catch(_){}render();return}
+    if(b.dataset.notmonth!==undefined){notMonth=b.dataset.notmonth||null;notPast=false;editing=null;render();const h=document.getElementById("h-not");h&&h.scrollIntoView({block:"start"});return}
+    if(b.dataset.palmonth!==undefined){palMonth=b.dataset.palmonth||null;palPast=false;palLimit=10;editing=null;render();const h=document.getElementById("h-pal");h&&h.scrollIntoView({block:"start"});return}
+    if(b.dataset.aval){avalSel=b.dataset.aval;avalSent=null;avalVals[avalSel]={};render();window.scrollTo(0,0);return}
+    if(b.dataset.avopt){const v=avalVals[avalSel]||(avalVals[avalSel]={});v[b.dataset.avopt]=b.dataset.val;render();return}
     if(b.dataset.msgday){msgDay=b.dataset.msgday;render();return}
     if(b.dataset.pick||b.dataset.step){const i=MONTHS.findIndex(m=>m.key===month);month=b.dataset.pick||MONTHS[Math.max(0,Math.min(MONTHS.length-1,i+ +b.dataset.step))].key;editing=null;armed=null;try{sessionStorage.setItem("month",month)}catch(_){}render();return}
-    if(b.dataset.tab){tab=b.dataset.tab;editing=null;armed=null;try{sessionStorage.setItem("tab",tab)}catch(_){}render();return}
+    if(b.dataset.act==="copymsg"){const vis=(state.mensagens||[]).filter(m=>m.data<=todayISO()).sort((a,c)=>a.data<c.data?-1:1);const cur=vis.find(m=>m.data===msgDay)||vis[vis.length-1];if(cur)copyText(msgShareText(cur),b,"Mensagem copiada","Copiar mensagem","msgtxt");return}
+    if(b.dataset.act==="copylink"){copyText(APP_URL,b,"Endereço copiado","Copiar endereço","applink");return}
+    if(b.dataset.act==="copyend"){copyText(END_TXT,b,"Endereço copiado","Copiar endereço","endtxt");return}
+    if(b.dataset.act==="instclose"){instOk=true;try{localStorage.setItem("instok","1")}catch(_){}render();return}
+    if(b.dataset.tab&&b.classList.contains("homebtn")&&!b.dataset.pressed){b.dataset.pressed="1";b.classList.add("pressed");lastTab=b.dataset.tab;setTimeout(()=>b.click(),180);return}
+    if(b.dataset.tab){tab=b.dataset.tab;editing=null;armed=null;avalSel="";avalSent=null;avalVals={};vibSent=null;try{sessionStorage.setItem("tab",tab)}catch(_){}render();window.scrollTo(0,0);return}
     const a=b.dataset.act;
     if(a==="vibnew"){vibSent=null;render();return}
+    if(a==="avedit"){avalSel="__edit";render();window.scrollTo(0,0);return}
+    if(a==="avback"){avalSel="";avalSent=null;render();window.scrollTo(0,0);return}
+    if(a==="avnew"){avalVals[avalSel]={};avalSent=null;render();window.scrollTo(0,0);return}
+    if(a==="palmore"){palLimit+=10;render();return}
+    if(a==="palpast"){palPast=!palPast;palMonth=null;palLimit=10;render();return}
+    if(a==="notpast"){notPast=!notPast;notMonth=null;render();return}
     if(a==="linkopen"||a==="linkclose"){const box=b.closest("form").querySelector(".linkbox");box.hidden=a==="linkclose";if(!box.hidden)box.querySelector('[data-lk="txt"]').focus();return}
     if(a==="linkins"){insertLink(b.closest("form"));return}
     if(a==="loginopen"){loginOpen=true;loginErr="";render();const p=document.getElementById("adm-pass");p&&p.focus();return}
     if(a==="logincancel"){loginOpen=false;loginErr="";render();return}
-    if(a==="logout"){unlocked=false;adminPass="";loginOpen=false;editing=null;armed=null;visitorPreview=false;render();return}
+    if(a==="logout"){try{SB&&SB.auth.signOut()}catch(_){}unlocked=false;loginOpen=false;editing=null;armed=null;visitorPreview=false;render();return}
     if(a==="mode"){visitorPreview=!visitorPreview;editing=null;armed=null;render();return}
     if(a==="add"){editing="new-"+b.dataset.month;armed=null;render();return}
     if(a==="edit"){editing=b.dataset.id;armed=null;render();return}
@@ -462,8 +845,9 @@ textarea{min-height:90px;resize:vertical}
       if(b.dataset.kind==="palestra")state.palestras=state.palestras.filter(x=>x.id!==id);
       else if(b.dataset.kind==="horario")state.horarios=state.horarios.filter(x=>x.id!==id);
       else if(b.dataset.kind==="mensagem")state.mensagens=state.mensagens.filter(x=>x.id!==id);
+      else if(b.dataset.kind==="aviso")state.avisos=state.avisos.filter(x=>x.id!==id);
       else state.noticias=state.noticias.filter(x=>x.id!==id);
-      save({palestra:"Palestra excluída",noticia:"Notícia excluída",horario:"Horário excluído",mensagem:"Mensagem excluída"}[b.dataset.kind]);
+      save({palestra:"Palestra excluída",noticia:"Notícia excluída",horario:"Horário excluído",mensagem:"Mensagem excluída",aviso:"Aviso excluído"}[b.dataset.kind]);
     }
   });
   function insertLink(f){
@@ -477,8 +861,33 @@ textarea{min-height:90px;resize:vertical}
     ta.setRangeText(snip,st,en,"end");
     txt.value="";urlI.value="";f.querySelector(".linkbox").hidden=true;ta.focus();
   }
+  let zoomIdx=-1;
+  function closeZoom(){const z=document.getElementById("zoom");if(z)z.hidden=true;zoomIdx=-1}
+  function openZoom(i){zoomIdx=i;let z=document.getElementById("zoom");if(!z){z=document.createElement("div");z.id="zoom";z.className="zoom";z.setAttribute("role","dialog");z.setAttribute("aria-modal","true");z.setAttribute("aria-label","Apresentação em tela cheia");document.body.appendChild(z)}
+    z.innerHTML=`<div class="zbar"><span>${i+1} de ${SLIDES.length}</span><button class="btn" data-z="close">Fechar ✕</button></div><div class="zslide slide sl${i+1}" role="img" aria-label="${esc(SLIDES[i])}"></div><p class="zhint">Gire o celular para ver maior</p><div class="zbar"><button class="btn" data-z="-1" ${i===0?"disabled":""}>‹ Anterior</button><button class="btn" data-z="1" ${i===SLIDES.length-1?"disabled":""}>Próximo ›</button></div>`;
+    z.hidden=false;const c=z.querySelector('[data-z="close"]');c&&c.focus()}
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#zoom button");if(!b)return;const v=b.dataset.z;if(v==="close"){closeZoom();return}openZoom(Math.max(0,Math.min(SLIDES.length-1,zoomIdx+(+v))))});
+  document.addEventListener("keydown",e=>{if(zoomIdx<0)return;if(e.key==="Escape")closeZoom();if(e.key==="ArrowRight"&&zoomIdx<SLIDES.length-1)openZoom(zoomIdx+1);if(e.key==="ArrowLeft"&&zoomIdx>0)openZoom(zoomIdx-1)});
+  app.addEventListener("click",e=>{const sl=e.target.closest(".slides .slide");if(!sl)return;openZoom([...sl.parentNode.children].indexOf(sl))});
   app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.lk){e.preventDefault();insertLink(e.target.closest("form"))}});
   app.addEventListener("scroll",e=>{if(e.target.id!=="slides")return;const el=e.target,i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));if(i!==slideIdx){slideIdx=i;const c=document.getElementById("slcount");if(c)c.textContent=`${i+1} / ${SLIDES.length}`}},true);
+  app.addEventListener("change",e=>{if(e.target.id!=="aval-sel")return;avalSel=e.target.value;render();const o=AVAL.find(x=>x.k===avalSel);if(o){try{window.open(o.u,"_blank","noopener")}catch(_){}}});
+  app.addEventListener("change",e=>{if(e.target.name==="tipo"){const r=e.target.closest("form").querySelector("[data-linkrow]");if(r)r.hidden=e.target.value!=="virtual"}});
+  const avStore=e=>{const el=e.target;if(!el.dataset||!el.dataset.avf||!avalSel)return;const v=avalVals[avalSel]||(avalVals[avalSel]={});v[el.dataset.avf]=el.value;avalRefreshLink()};
+  app.addEventListener("change",avStore);
+  app.addEventListener("click",async e=>{
+    const a=e.target.closest("#avsend");if(!a)return;e.preventDefault();
+    const er=document.getElementById("averr");const m=avalMissing(avalSel);
+    if(m.length){if(er){er.hidden=false;er.textContent="Falta responder: "+m.join(", ")+"."}return}
+    if(a.dataset.sending)return;a.dataset.sending="1";a.textContent="Enviando...";
+    const k=avalSel,F=AVF[k],v=avalVals[k]||{},resp={};
+    F.f.forEach(f=>{const val=String(v[f.k]||"").trim();if(val)resp[avTitle(k,f).replace(/ \(opcional\)$/,"")]=val});
+    let ok=false;try{if(SB){const {error}=await SB.from("avaliacoes").insert({formulario:k,respostas:resp});ok=!error}}catch(_){}
+    const l=avalLink(k);try{if(l)fetch(l,{mode:"no-cors"}).catch(()=>{})}catch(_){}
+    if(!ok){delete a.dataset.sending;a.textContent="Enviar avaliação";if(er){er.hidden=false;er.textContent="Não foi possível enviar agora. Verifique a internet e tente de novo."}return}
+    avalSent={};render();window.scrollTo(0,0);
+  });
+  app.addEventListener("input",e=>{avStore(e)});
   app.addEventListener("input",e=>{
     if(e.target.name==="data"){const wd=e.target.closest("form").querySelector("[data-wd]");wd.textContent=weekday(e.target.value)||"—"}
     const vf=e.target.closest&&e.target.closest("#vibform");
@@ -486,15 +895,26 @@ textarea{min-height:90px;resize:vertical}
       if(n&&d){a.href=formLink(n,d,vf.obs.value.trim());a.removeAttribute("aria-disabled")}else{a.removeAttribute("href");a.setAttribute("aria-disabled","true")}
       vf.querySelector(".formerr").hidden=true}
   });
-  app.addEventListener("click",e=>{
-    const a=e.target.closest("#vibsend");if(!a)return;
+  app.addEventListener("click",async e=>{
+    const a=e.target.closest("#vibsend");if(!a)return;e.preventDefault();
     const f=a.closest("form"),err=f.querySelector(".formerr");
     const nome=f.nome.value.trim(),end=f.endereco.value.trim(),obs=f.obs.value.trim();
-    if(!nome||!end||!a.getAttribute("href")){e.preventDefault();err.hidden=false;err.textContent=!nome?"Informe o seu nome.":"Informe o seu endereço.";(!nome?f.nome:f.endereco).focus();return}
-    vibSent={nome,quando:nowTxt(),link:a.href};setTimeout(render,400);
+    if(!nome||!end){err.hidden=false;err.textContent=!nome?"Informe o seu nome.":"Informe uma referência.";(!nome?f.nome:f.endereco).focus();return}
+    if(a.dataset.sending)return;a.dataset.sending="1";a.textContent="Enviando...";
+    let ok=false;try{if(SB){const {error}=await SB.from("vibracoes").insert({nome,referencia:end,observacao:obs||null});ok=!error}}catch(_){}
+    try{fetch(formLink(nome,end,obs),{mode:"no-cors"}).catch(()=>{})}catch(_){}
+    if(!ok){delete a.dataset.sending;a.textContent="Enviar pedido";err.hidden=false;err.textContent="Não foi possível enviar agora. Verifique a internet e tente de novo.";return}
+    vibSent={nome,quando:nowTxt()};render();window.scrollTo(0,0);
   });
   app.addEventListener("submit",async e=>{
     e.preventDefault();
+    if(e.target.id==="avedit-form"){
+      if(!canEditNow())return;const f=e.target,err=document.getElementById("aveerr");const cfg={};let bad="";
+      f.querySelectorAll("[data-avet]").forEach(i=>{const[k,fk]=i.dataset.avet.split("|");const F=AVF[k].f.find(x=>x.k===fk);const t=i.value.trim();(cfg[k]=cfg[k]||{});(cfg[k][fk]=cfg[k][fk]||{});if(t&&t!==F.t)cfg[k][fk].t=t});
+      f.querySelectorAll("[data-aveo]").forEach(i=>{const[k,fk]=i.dataset.aveo.split("|");const F=AVF[k].f.find(x=>x.k===fk);const o=[...new Set(i.value.split("\n").map(x=>x.trim()).filter(Boolean))];if(!o.length){bad=AVLAB[k]+": "+avTitle(k,F);return}(cfg[k]=cfg[k]||{});(cfg[k][fk]=cfg[k][fk]||{});if(o.join("\n")!==F.o.join("\n"))cfg[k][fk].o=o});
+      if(bad){err.hidden=false;err.textContent="Cada pergunta de escolha precisa ter pelo menos uma opção ("+bad+").";return}
+      Object.keys(cfg).forEach(k=>{Object.keys(cfg[k]).forEach(fk=>{if(!Object.keys(cfg[k][fk]).length)delete cfg[k][fk]});if(!Object.keys(cfg[k]).length)delete cfg[k]});
+      state.avalcfg=cfg;avalSel="";save("Avaliações atualizadas");return}
     if(e.target.id==="vibform"){const b=document.getElementById("vibsend");b&&b.click();return}
     if(e.target.id==="vibcfg"){
       if(!canEditNow())return;const f=e.target,err=f.querySelector(".formerr");
@@ -502,14 +922,25 @@ textarea{min-height:90px;resize:vertical}
       if(raw&&!(d.length===10||d.length===11||(d.startsWith("55")&&(d.length===12||d.length===13)))){err.hidden=false;err.textContent="Digite o número com DDD, por exemplo 11 91234-5678.";return}
       state.config.whatsapp=raw;save(raw?"Número salvo":"Número removido");return}
     if(e.target.id==="loginform"){
-      const pw=e.target.senha.value;let ok=false;
-      if(!sbReady){loginErr="Banco de dados não configurado (arquivo config.js).";render();return}
-      try{ok=(await rpc("nabem_conferir_senha",{senha:pw}))===true}catch(_){loginErr="Sem conexão com o banco de dados. Tente de novo.";render();return}
-      if(ok){adminPass=pw;unlocked=true;loginOpen=false;loginErr="";await loadRemote();render()}
-      else{loginErr="Senha incorreta.";render();const p=document.getElementById("adm-pass");p&&p.focus()}
+      const em=e.target.email.value.trim(),pw=e.target.senha.value;
+      if(!SB){loginErr="Sem conexão com o servidor. Tente de novo.";render();return}
+      try{const {error}=await SB.auth.signInWithPassword({email:em,password:pw});
+        if(error){loginErr="E-mail ou senha incorretos.";render();return}
+        const {data:ok}=await SB.rpc("is_admin");
+        if(ok){unlocked=true;loginOpen=false;loginErr="";render()}else{await SB.auth.signOut();loginErr="Este usuário não é administrador.";render()}
+      }catch(_){loginErr="Sem conexão com o servidor. Tente de novo.";render()}
       return}
     if(!canEditNow())return;const f=e.target;const fd=new FormData(f);const err=f.querySelector(".formerr");
     const id=f.dataset.id;const isNew=id.startsWith("new-");const month=f.dataset.month;
+    if(f.dataset.kind==="aviso"){
+      const data=fd.get("data")||"",texto=(fd.get("texto")||"").trim(),ini=fd.get("ini")||"",fim=fd.get("fim")||"";
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(data)||!texto){err.hidden=false;err.textContent="Preencha o dia e o texto do aviso.";return}
+      if(ini&&fim&&ini>=fim){err.hidden=false;err.textContent="A hora final precisa ser depois da hora inicial.";return}
+      const I=ini||"00:00",F=fim||"23:59";
+      if(state.avisos.some(x=>x.data===data&&x.id!==id&&I<=(x.fim||"23:59")&&(x.ini||"00:00")<=F)){err.hidden=false;err.textContent="Já existe um aviso neste dia em horário que se sobrepõe. Ajuste as horas ou edite o aviso existente.";return}
+      const rec={id:isNew?uid():id,data,texto,ini,fim};
+      if(isNew)state.avisos.push(rec);else state.avisos=state.avisos.map(x=>x.id===id?rec:x);
+      editing=null;save(isNew?"Aviso adicionado":"Aviso atualizado");return}
     if(f.dataset.kind==="mensagem"){
       const data=fd.get("data")||"",texto=(fd.get("texto")||"").trim();
       if(!/^\d{4}-\d{2}-\d{2}$/.test(data)||!texto){err.hidden=false;err.textContent="Preencha a data e a mensagem.";return}
@@ -518,30 +949,40 @@ textarea{min-height:90px;resize:vertical}
       if(isNew)state.mensagens.push(rec);else state.mensagens=state.mensagens.map(x=>x.id===id?rec:x);
       editing=null;save(isNew?"Mensagem adicionada":"Mensagem atualizada");return}
     if(f.dataset.kind==="horario"){
-      const atividade=(fd.get("atividade")||"").trim(),dias=fd.getAll("dias"),inicio=fd.get("inicio")||"",fim=fd.get("fim")||"";
-      if(!atividade||!dias.length||!inicio||!fim){err.hidden=false;err.textContent="Preencha a atividade, marque pelo menos um dia e os dois horários.";return}
-      if(fim<=inicio){err.hidden=false;err.textContent="O horário de término precisa ser depois do inicial.";return}
-      const rec={id:isNew?uid():id,atividade,dias,inicio,fim};
+      const atividade=(fd.get("atividade")||"").trim(),dias=fd.getAll("dias"),inicio=fd.get("inicio")||"",fim=fd.get("fim")||"",obs=(fd.get("obs")||"").trim();
+      if(!atividade){err.hidden=false;err.textContent="Preencha o nome da atividade.";return}
+      if(!dias.length&&!obs){err.hidden=false;err.textContent="Marque pelo menos um dia ou escreva uma observação.";return}
+      if(dias.length&&(!inicio||!fim)){err.hidden=false;err.textContent="Preencha o horário inicial e o de término.";return}
+      if(inicio&&fim&&fim<=inicio){err.hidden=false;err.textContent="O horário de término precisa ser depois do inicial.";return}
+      const rec={id:isNew?uid():id,atividade,dias,inicio:dias.length?inicio:"",fim:dias.length?fim:""};if(obs)rec.obs=obs;
       if(isNew)state.horarios.push(rec);else state.horarios=state.horarios.map(x=>x.id===id?rec:x);
       editing=null;save(isNew?"Horário adicionado":"Horário atualizado");return}
     if(f.dataset.kind==="palestra"){
-      const data=fd.get("data")||"",hora=fd.get("hora")||"",palestra=(fd.get("palestra")||"").trim(),palestrante=(fd.get("palestrante")||"").trim();
-      if(!data.startsWith(month)){err.hidden=false;err.textContent="Escolha uma data dentro de "+MONTHS.find(m=>m.key===month).label.toLowerCase()+".";return}
-      if(!hora||!palestra||!palestrante){err.hidden=false;err.textContent="Preencha o horário, a palestra e o palestrante.";return}
-      const rec={id:isNew?uid():id,data,hora,palestra,palestrante};
+      const data=fd.get("data")||"",hora=fd.get("hora")||"",palestra=(fd.get("palestra")||"").trim(),palestrante=(fd.get("palestrante")||"").trim(),tipo=fd.get("tipo")==="virtual"?"virtual":"presencial",rawLink=(fd.get("link")||"").trim();
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(data)||data<MONTHS[0].min||data>MONTHS[MONTHS.length-1].max){err.hidden=false;err.textContent="Escolha uma data entre novembro de 2026 e dezembro de 2028.";return}
+      if(!hora||!palestra){err.hidden=false;err.textContent="Preencha o horário e o tema da palestra.";return}
+      let link="";if(tipo==="virtual"&&rawLink){link=normUrl(rawLink)||"";if(!link){err.hidden=false;err.textContent="O link da transmissão não parece válido. Ex.: https://youtube.com/...";return}}
+      const rec={id:isNew?uid():id,data,hora,palestra,palestrante,tipo};if(link)rec.link=link;
       if(isNew)state.palestras.push(rec);else state.palestras=state.palestras.map(x=>x.id===id?rec:x);
+      try{sessionStorage.setItem("month",data.slice(0,7))}catch(_){}
       editing=null;save(isNew?"Palestra adicionada":"Palestra atualizada");
     }else{
       const frente=(fd.get("frente")||"").trim(),noticia=(fd.get("noticia")||"").trim();
       if(!frente||!noticia){err.hidden=false;err.textContent="Preencha a frente e a notícia.";return}
-      const rec={id:isNew?uid():id,mes:month,frente,noticia};
+      const rec={id:isNew?uid():id,mes:(MONTHS.some(m=>m.key===fd.get("mes"))?fd.get("mes"):month),frente,noticia};
       if(isNew)state.noticias.push(rec);else state.noticias=state.noticias.map(x=>x.id===id?rec:x);
       editing=null;save(isNew?"Notícia adicionada":"Notícia atualizada");
     }
   });
 
-  isAdmin=sbReady;
+  document.addEventListener("touchstart",()=>{},{passive:true});
   render();
-  loadRemote();
+  showAviso();
+  (async()=>{
+    if(!SB)return;
+    try{const {data,error}=await SB.from("app_state").select("data").eq("id",1).single();
+      if(!error&&data&&data.data&&Object.keys(data.data).length){state=normState(data.data);if(!editing)render();showAviso()}}catch(e){}
+    try{const {data:{session}}=await SB.auth.getSession();if(session){const {data:ok}=await SB.rpc("is_admin");if(ok){unlocked=true;render()}}}catch(e){}
+  })();
 })();
-</script></body></html>
+</script>
