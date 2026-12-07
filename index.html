@@ -644,14 +644,15 @@ a.btn.bigbtn.alt{background:var(--surface);color:var(--accent);border:2px solid 
   const ICO=p=>`<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const ICONS={mensagem:ICO('<path d="M4 5h16v11H9l-5 4z"/>'),vibracoes:ICO('<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'),palestras:ICO('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),noticias:ICO('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>'),horarios:ICO('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'),avaliacao:ICO('<path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2l.9-5.5-4-3.9 5.5-.8z"/>'),doe:ICO('<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M4 13h16M12 9v11M12 9c-2-4-6-3-5 0M12 9c2-4 6-3 5 0"/>')};
   const SECTIONS=[{k:"mensagem",t:"Mensagem do dia",d:"Uma palavra de conforto para hoje"},{k:"vibracoes",t:"Pedido de vibração",d:"Peça vibrações para você ou para alguém"},{k:"palestras",t:"Palestras",d:"Próximas palestras presenciais e virtuais"},{k:"noticias",t:"Notícias",d:"O que está acontecendo na Casa"},{k:"horarios",t:"Horários da Casa",d:"Dias e horários das atividades"},{k:"avaliacao",t:"Queremos te ouvir",d:"Dê a sua opinião sobre a Casa"},{k:"doe",t:"Como colaborar",d:"Ajude o NABEM com uma doação"}];
-  const GUIDE={avisos:"Cadastre um aviso com a data em que ele deve aparecer. No dia e no horário escolhidos, ele aparece numa janela quando a pessoa abre o aplicativo. Sem horário, aparece o dia todo.",mensagem:"Leia a mensagem de hoje. Para ver mensagens de outros dias, use os botões abaixo da mensagem.",vibracoes:"Escreva seu nome e uma referência e toque no botão azul “Enviar pedido”.",palestras:"Veja as próximas palestras. Nas palestras virtuais, toque em “Assistir online” para acompanhar.",noticias:"Fique por dentro do que está acontecendo na Casa.",horarios:"Veja os dias e horários de cada atividade da Casa.",avaliacao:"Toque no assunto, responda as perguntas e toque em “Enviar avaliação”.",doe:"Para doar por PIX, toque em “Copiar chave PIX” e cole no aplicativo do seu banco."};
+  const GUIDE={avisos:"Cadastre um aviso com a data em que ele deve aparecer. Nos dias e no horário escolhidos, ele aparece numa janela quando a pessoa abre o aplicativo. Sem horário, aparece o dia todo.",mensagem:"Leia a mensagem de hoje. Para ver mensagens de outros dias, use os botões abaixo da mensagem.",vibracoes:"Escreva seu nome e uma referência e toque no botão azul “Enviar pedido”.",palestras:"Veja as próximas palestras. Nas palestras virtuais, toque em “Assistir online” para acompanhar.",noticias:"Fique por dentro do que está acontecendo na Casa.",horarios:"Veja os dias e horários de cada atividade da Casa.",avaliacao:"Toque no assunto, responda as perguntas e toque em “Enviar avaliação”.",doe:"Para doar por PIX, toque em “Copiar chave PIX” e cole no aplicativo do seu banco."};
   let zoomLv=1;try{zoomLv=parseFloat(localStorage.getItem("zoomlv"))||1}catch(_){}
   const applyZoom=()=>document.documentElement.style.setProperty("--z",String(zoomLv));applyZoom();
   function avisoForm(a){
-    const v=a||{data:todayISO(),texto:"",ini:"",fim:""};const id=a?a.id:"new-aviso";
+    const v=a||{data:todayISO(),dataFim:"",texto:"",ini:"",fim:""};const id=a?a.id:"new-aviso";
     return `<form class="editor" data-kind="aviso" data-id="${esc(id)}" data-month="aviso">
-      <div class="fields"><label>Dia em que o aviso aparece<input type="date" id="f-adata-${esc(id)}" name="data" required value="${esc(v.data)}"></label>
-      <label>Dia da semana<span class="weekday" data-wd>${esc(weekday(v.data))||"—"}</span></label></div>
+      <div class="fields"><label>Data inicial<input type="date" id="f-adata-${esc(id)}" name="data" required value="${esc(v.data)}"></label>
+      <label>Data final <span class="opt">(opcional)</span><input type="date" name="dataFim" value="${esc(v.dataFim||"")}"></label></div><span data-wd hidden></span>
+      <p class="msghint" style="margin:0">Deixe a data final em branco para o aviso aparecer só na data inicial.</p>
       <div class="fields"><label>Aparece a partir de (hora)<input type="time" name="ini" value="${esc(v.ini||"")}"></label><label>Até (hora)<input type="time" name="fim" value="${esc(v.fim||"")}"></label></div>
       <p class="msghint" style="margin:0">Deixe as horas em branco para o aviso aparecer o dia todo.</p>
       <label>Aviso<textarea id="f-atxt-${esc(id)}" name="texto" required maxlength="600" placeholder="Ex.: Amanhã teremos palestra às 10h. Compareça!">${esc(v.texto)}</textarea></label>
@@ -664,8 +665,9 @@ a.btn.bigbtn.alt{background:var(--surface);color:var(--accent);border:2px solid 
     const all=[...state.avisos].sort((a,b)=>b.data.localeCompare(a.data)||(a.ini||"00:00").localeCompare(b.ini||"00:00"));const now=nowHM();
     const rows=all.map(a=>{
       if(editing===a.id)return avisoForm(a);
-      const tag=a.data===today&&avisoNaJanela(a,now)?`<span class="chip chip-hoje">No ar agora</span>`:a.data===today?`<span class="chip chip-hoje">Hoje</span>`:a.data>today?`<span class="chip">Agendado</span>`:`<span class="chip">Já passou</span>`;
-      return `<div class="row"><div class="body"><span class="frente">${esc(fmtLong(a.data))} · ${esc(avisoHorario(a))} ${tag}</span><p>${linkify(a.texto)}</p></div>${rowActions("aviso",a.id)}</div>`;
+      const ate=a.dataFim||a.data,hoje=a.data<=today&&today<=ate;
+      const tag=hoje&&avisoNaJanela(a,now)?`<span class="chip chip-hoje">No ar agora</span>`:hoje?`<span class="chip chip-hoje">Hoje</span>`:a.data>today?`<span class="chip">Agendado</span>`:`<span class="chip">Já passou</span>`;
+      return `<div class="row"><div class="body"><span class="frente">${a.dataFim&&a.dataFim!==a.data?`De ${esc(fmtLong(a.data))} até ${esc(fmtLong(a.dataFim))}`:esc(fmtLong(a.data))} · ${esc(avisoHorario(a))} ${tag}</span><p>${linkify(a.texto)}</p></div>${rowActions("aviso",a.id)}</div>`;
     }).join("");
     const adding=editing==="new-aviso";
     const inner=(adding?avisoForm(null):"")+rows;
@@ -679,11 +681,11 @@ a.btn.bigbtn.alt{background:var(--surface);color:var(--accent);border:2px solid 
   let avisoShown=false;
   function closeAviso(){const o=document.getElementById("avisopop");if(o){try{localStorage.setItem("avisovisto",o.dataset.key)}catch(_){}o.remove()}}
   function showAviso(){
-    if(avisoShown)return;const hm=nowHM();const a=state.avisos.find(x=>x.data===todayISO()&&avisoNaJanela(x,hm));if(!a)return;
-    const key=a.id+"|"+a.data+"|"+(a.ini||"")+"|"+(a.fim||"")+"|"+a.texto.length;let seen="";try{seen=localStorage.getItem("avisovisto")||""}catch(_){}
+    if(avisoShown)return;const hm=nowHM();const td=todayISO();const a=state.avisos.find(x=>x.data<=td&&td<=(x.dataFim||x.data)&&avisoNaJanela(x,hm));if(!a)return;
+    const key=a.id+"|"+td+"|"+(a.dataFim||"")+"|"+(a.ini||"")+"|"+(a.fim||"")+"|"+a.texto.length;let seen="";try{seen=localStorage.getItem("avisovisto")||""}catch(_){}
     if(seen===key)return;avisoShown=true;
     const o=document.createElement("div");o.id="avisopop";o.className="avisopop";o.dataset.key=key;
-    o.innerHTML=`<div class="avisobox" role="dialog" aria-modal="true" aria-labelledby="avisottl"><p class="avisokick">${esc(fmtLong(a.data))}</p><h2 id="avisottl">Aviso de hoje</h2><p class="avisotxt">${linkify(a.texto)}</p><button class="btn bigbtn" data-aviso="close">Fechar</button></div>`;
+    o.innerHTML=`<div class="avisobox" role="dialog" aria-modal="true" aria-labelledby="avisottl"><p class="avisokick">${esc(fmtLong(td))}</p><h2 id="avisottl">Aviso de hoje</h2><p class="avisotxt">${linkify(a.texto)}</p><button class="btn bigbtn" data-aviso="close">Fechar</button></div>`;
     document.body.appendChild(o);const b=o.querySelector("button");b&&b.focus();
   }
   document.addEventListener("click",e=>{if(e.target.closest&&(e.target.closest('[data-aviso="close"]')||e.target.id==="avisopop"))closeAviso()});
@@ -933,12 +935,14 @@ a.btn.bigbtn.alt{background:var(--surface);color:var(--accent);border:2px solid 
     if(!canEditNow())return;const f=e.target;const fd=new FormData(f);const err=f.querySelector(".formerr");
     const id=f.dataset.id;const isNew=id.startsWith("new-");const month=f.dataset.month;
     if(f.dataset.kind==="aviso"){
-      const data=fd.get("data")||"",texto=(fd.get("texto")||"").trim(),ini=fd.get("ini")||"",fim=fd.get("fim")||"";
+      const data=fd.get("data")||"",dataFim=fd.get("dataFim")||"",texto=(fd.get("texto")||"").trim(),ini=fd.get("ini")||"",fim=fd.get("fim")||"";
       if(!/^\d{4}-\d{2}-\d{2}$/.test(data)||!texto){err.hidden=false;err.textContent="Preencha o dia e o texto do aviso.";return}
+      if(dataFim&&dataFim<data){err.hidden=false;err.textContent="A data final precisa ser igual ou depois da data inicial.";return}
       if(ini&&fim&&ini>=fim){err.hidden=false;err.textContent="A hora final precisa ser depois da hora inicial.";return}
       const I=ini||"00:00",F=fim||"23:59";
-      if(state.avisos.some(x=>x.data===data&&x.id!==id&&I<=(x.fim||"23:59")&&(x.ini||"00:00")<=F)){err.hidden=false;err.textContent="Já existe um aviso neste dia em horário que se sobrepõe. Ajuste as horas ou edite o aviso existente.";return}
-      const rec={id:isNew?uid():id,data,texto,ini,fim};
+      const DF=dataFim||data;
+      if(state.avisos.some(x=>x.id!==id&&x.data<=DF&&data<=(x.dataFim||x.data)&&I<=(x.fim||"23:59")&&(x.ini||"00:00")<=F)){err.hidden=false;err.textContent="Já existe um aviso nesses dias em horário que se sobrepõe. Ajuste as datas, as horas ou edite o aviso existente.";return}
+      const rec={id:isNew?uid():id,data,dataFim:dataFim&&dataFim!==data?dataFim:"",texto,ini,fim};
       if(isNew)state.avisos.push(rec);else state.avisos=state.avisos.map(x=>x.id===id?rec:x);
       editing=null;save(isNew?"Aviso adicionado":"Aviso atualizado");return}
     if(f.dataset.kind==="mensagem"){
