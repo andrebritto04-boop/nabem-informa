@@ -997,7 +997,7 @@ a.btn.bigbtn.alt{background:var(--surface);color:var(--accent);border:2px solid 
   var b=document.createElement("button");b.id="voltarPortal";b.type="button";
   b.setAttribute("aria-label","Voltar ao Portal do Voluntário");
   b.innerHTML="<span>←</span> Portal do Voluntário";
-  b.onclick=function(){if(history.length>1)history.back();else window.close()};
+  b.onclick=function(){if(history.length>1)history.back();else location.href="voluntarios/"};
   document.body.appendChild(b);
 })();
 </script>
