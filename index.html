@@ -989,4 +989,15 @@ a.btn.bigbtn.alt{background:var(--surface);color:var(--accent);border:2px solid 
     try{const {data:{session}}=await SB.auth.getSession();if(session){const {data:ok}=await SB.rpc("is_admin");if(ok){unlocked=true;render()}}}catch(e){}
   })();
 })();
+</script><style>#voltarPortal{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;align-items:center;gap:8px;padding:12px 18px;border:0;border-radius:999px;background:#2f3192;color:#fff;font:700 16px system-ui,sans-serif;box-shadow:0 6px 18px rgba(30,31,99,.35);cursor:pointer}#voltarPortal span{color:#fbca0c;font-size:20px;line-height:1}#voltarPortal:hover{background:#1e1f63}</style>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search),k="nabem_portal";
+  try{if(q.get("portal")==="1")sessionStorage.setItem(k,"1");if(sessionStorage.getItem(k)!=="1")return}catch(e){if(q.get("portal")!=="1")return}
+  var b=document.createElement("button");b.id="voltarPortal";b.type="button";
+  b.setAttribute("aria-label","Voltar ao Portal do Voluntário");
+  b.innerHTML="<span>←</span> Portal do Voluntário";
+  b.onclick=function(){if(history.length>1)history.back();else window.close()};
+  document.body.appendChild(b);
+})();
 </script>
