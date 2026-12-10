@@ -227,7 +227,7 @@ function fieldHtml(f,val,ro){
 }
 const VCAMPOS=()=>FIELDS.map(([k,l,t])=>[k,l,t==='date'?br:t==='sit'?sitTxt:null]);
 const sitTxt=c=>c?c+' – '+sitNome(c):'';
-const XCAMPOS=[['vol','Voluntário',id=>V(id)?.nome||id],['dep','Departamento',id=>D(id)?.nome||id],['funcao','Função'],['periodo','Período'],['ingresso','Data de ingresso',br],['deslig','Data do desligamento',br],['sit','Situação',sitTxt]];
+const XCAMPOS=[['vol','Voluntário',id=>V(id)?.nome||id],['dep','Departamento',id=>D(id)?.nome||id],['funcao','Função'],['periodo','Período'],['ingresso','Data de ingresso',br],['deslig','Data do desligamento',br],['sit','Situação',sitTxt],['obs','Observação']];
 const vincTxt=x=>`${V(x.vol)?.nome||'?'} em ${D(x.dep)?.nome||'?'}`;
 function readForm(v,lockedKeys){FIELDS.forEach(([k])=>{if(lockedKeys.includes(k))return;const el=$('#f_'+k);if(!el)return;const nv=el.value.trim();if(el.type==='date'&&!nv&&v[k]==='9999-99-99')return;v[k]=nv})}
 
@@ -414,7 +414,7 @@ function gVxd(){
  <select style="max-width:240px" onchange="S.fdep=this.value;go()"><option value="">Todos os departamentos</option>${depOpts(fd)}</select>
  <select style="max-width:180px" onchange="S.ffun=this.value;go()"><option value="">Qualquer função</option><option value="*"${ff==='*'?' selected':''}>Com função preenchida</option>${DB.params['Função'].map(f=>`<option${f===ff?' selected':''}>${esc(f)}</option>`).join('')}</select>
  <span class="count">${rows.length} vínculo(s)</span><div class="spacer"></div><button class="pri" onclick="S.vedit=0;S.vpre=null;go()">+ Novo vínculo</button></div>
- <div class="card" style="padding:8px">${tbl(['Voluntário','Departamento','Função','Período','Ingresso','Situação'],rows.slice(0,400).map(x=>({click:`S.vedit=${x.id};go()`,c:[esc(V(x.vol).nome),esc(D(x.dep).nome),x.funcao?`<b>${esc(x.funcao)}</b>`:'',esc(x.periodo),br(x.ingresso),pill(x.sit)]})))}
+ <div class="card" style="padding:8px">${tbl(['Voluntário','Departamento','Função','Período','Ingresso','Situação','Observação'],rows.slice(0,400).map(x=>({click:`S.vedit=${x.id};go()`,c:[esc(V(x.vol).nome),esc(D(x.dep).nome),x.funcao?`<b>${esc(x.funcao)}</b>`:'',esc(x.periodo),br(x.ingresso),pill(x.sit),x.obs?`<span class="small muted" title="${esc(x.obs)}">${esc(x.obs.length>60?x.obs.slice(0,60)+'…':x.obs)}</span>`:'']})))}
  ${rows.length>400?'<p class="small muted">Mostrando 400. Use os filtros para refinar.</p>':''}</div>`;
 }
 const depOpts=sel=>DB.deptos.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(d=>`<option value="${d.id}"${d.id===sel?' selected':''}>${esc(d.nome)}</option>`).join('');
@@ -440,7 +440,7 @@ function acKey(e,inp){if(!AC||AC.inp!==inp)return;const n=AC.hits.length;
 window.addEventListener('scroll',()=>{if(AC)acShow(AC.inp)},true);
 const volDL=()=>`<datalist id="dl_vols">${DB.voluntarios.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(v=>`<option value="${esc(v.nome)}">`).join('')}</datalist>`;
 function gVxdEdit(){
- const novo=S.vedit===0,x=novo?{vol:S.vpre,dep:+S.fdep||null,funcao:'',periodo:'',ingresso:'',deslig:'',sit:'A'}:DB.vxd.find(y=>y.id===S.vedit);
+ const novo=S.vedit===0,x=novo?{vol:S.vpre,dep:+S.fdep||null,funcao:'',periodo:'',ingresso:'',deslig:'',sit:'A',obs:''}:DB.vxd.find(y=>y.id===S.vedit);
  return `<button class="link" onclick="S.vedit=null;go()">← Voluntário x Departamento</button><div class="card"><h3>${novo?'Novo vínculo':'Editar vínculo'}</h3><div class="grid">
  <div><label>Voluntário</label>${acVol('id="x_vol"',x.vol?V(x.vol).nome:'')}</div>
  <div><label>Departamento</label><select id="x_dep"><option value=""></option>${depOpts(x.dep)}</select></div>
@@ -449,6 +449,7 @@ function gVxdEdit(){
  <div><label>Data de ingresso na atividade</label><input id="x_ing" type="date" value="${esc(x.ingresso)}"></div>
  <div><label>Data do desligamento</label><input id="x_des" type="date" value="${esc(x.deslig)}"></div>
  <div><label>Situação</label><select id="x_sit">${DB.situacao.map(s=>`<option value="${s[0]}"${s[0]===x.sit?' selected':''}>${s[0]} – ${s[1]}</option>`).join('')}</select></div>
+ <div style="grid-column:1/-1"><label for="x_obs">Observação</label><textarea id="x_obs" rows="3" placeholder="Ex.: atua nas duas turmas; cobre férias do responsável">${esc(x.obs||'')}</textarea></div>
  </div><p class="note" style="margin-top:14px">Qualquer função preenchida dá acesso à equipe deste departamento no perfil Responsável.</p><div id="msg"></div>
  <div class="row" style="margin-top:12px"><button class="pri" onclick="salvarVxd()">Salvar</button>${novo?'':`<div class="spacer"></div><button class="danger" onclick="arm(this,()=>excluirVxd(${x.id}))">Excluir vínculo</button>`}</div></div>`;
 }
@@ -457,7 +458,7 @@ function salvarVxd(){
  const nome=$('#x_vol').value.trim(),v=DB.voluntarios.find(o=>o.nome===nome),dep=+$('#x_dep').value;
  if(!v||!dep){$('#msg').innerHTML='<div class="msg err">Escolha um voluntário do cadastro e um departamento.</div>';return}
  const novo=S.vedit===0,x=novo?{id:nextId(DB.vxd)}:DB.vxd.find(y=>y.id===S.vedit),antes={...x};
- Object.assign(x,{vol:v.id,dep,funcao:$('#x_fun').value,periodo:$('#x_per').value.trim(),ingresso:$('#x_ing').value,deslig:$('#x_des').value,sit:$('#x_sit').value});
+ Object.assign(x,{vol:v.id,dep,funcao:$('#x_fun').value,periodo:$('#x_per').value.trim(),ingresso:$('#x_ing').value,deslig:$('#x_des').value,sit:$('#x_sit').value,obs:$('#x_obs').value.trim()});
  if(novo){DB.vxd.push(x);logar('Voluntário x Departamento',vincTxt(x),'Inclusão',diff({},x,XCAMPOS))}else{const m=diff(antes,x,XCAMPOS);if(m.length)logar('Voluntário x Departamento',vincTxt(x),'Alteração',m)}save();S.vedit=null;go();
 }
 // Departamentos
@@ -678,7 +679,7 @@ function exportarLog(){
 function exportar(){
  const run=()=>{const X=window.XLSX,wb=X.utils.book_new();
   const add=(n,rows)=>X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(rows),n);
-  add('Voluntario x Departamento',[['Nome','Depto','Função','Diretoria','Periodo','Data Ingresso na Atividade','Data do Desligamento','Situação'],...DB.vxd.map(x=>{const d=D(x.dep);return[V(x.vol).nome,d.nome,x.funcao,d.diretor?V(d.diretor).nome:'',x.periodo,br(x.ingresso),br(x.deslig),x.sit]})]);
+  add('Voluntario x Departamento',[['Nome','Depto','Função','Diretoria','Periodo','Data Ingresso na Atividade','Data do Desligamento','Situação','Observação'],...DB.vxd.map(x=>{const d=D(x.dep);return[V(x.vol).nome,d.nome,x.funcao,d.diretor?V(d.diretor).nome:'',x.periodo,br(x.ingresso),br(x.deslig),x.sit,x.obs||'']})]);
   add('Cadastro de voluntario',[FIELDS.map(f=>f[1]).concat(['Histórico']),...DB.voluntarios.map(v=>FIELDS.map(([k,,t])=>t==='date'?br(v[k]):v[k]||'').concat([v.historico||'']))]);
   Object.entries(DB.params).forEach(([k,L])=>add(k.slice(0,31),[[k],...L.map(x=>[x])]));
   add('Situação',[['Código','Situação'],...DB.situacao]);
