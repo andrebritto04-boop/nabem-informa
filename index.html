@@ -306,7 +306,7 @@ a.btn.bigbtn.alt{background:var(--surface);color:var(--accent);border:2px solid 
   try{const sm=sessionStorage.getItem("month");if(sm&&MONTHS.some(m=>m.key===sm))month=sm}catch(e){}
   const WD=["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
   const MABBR=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
-  const SB=(window.supabase&&window.supabase.createClient)?window.supabase.createClient("https://otkigsfoeijvpdqdthzf.supabase.co","sb_publishable_QF60f3IMQTOh5xoDOF-DDg_X9dg30-B"):null;
+  const SB=(window.supabase&&window.supabase.createClient)?window.supabase.createClient("https://otkigsfoeijvpdqdthzf.supabase.co","sb_publishable_QF60f3IMQTOh5xoDOF-DDg_X9dg30-B",{auth:{persistSession:false,autoRefreshToken:true}}):null;
   function normState(s){s=s||{};s.palestras=s.palestras||[];s.noticias=s.noticias||[];s.horarios=s.horarios||[];s.config=s.config||{};s.mensagens=s.mensagens||[];s.avisos=s.avisos||[];s.avalcfg=s.avalcfg||{};
     s.palestras.forEach(p=>{if(!p.tipo)p.tipo="presencial"});s.horarios.forEach(h=>{if(!Array.isArray(h.dias))h.dias=h.dia?[h.dia]:[];delete h.dia});return s}
   let state; try{state=JSON.parse(document.getElementById("data").textContent)}catch(e){state={}}
@@ -986,7 +986,7 @@ a.btn.bigbtn.alt{background:var(--surface);color:var(--accent);border:2px solid 
     if(!SB)return;
     try{const {data,error}=await SB.from("app_state").select("data").eq("id",1).single();
       if(!error&&data&&data.data&&Object.keys(data.data).length){state=normState(data.data);if(!editing)render();showAviso()}}catch(e){}
-    try{const {data:{session}}=await SB.auth.getSession();if(session){const {data:ok}=await SB.rpc("is_admin");if(ok){unlocked=true;render()}}}catch(e){}
+    try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
   })();
 })();
 </script><style>#voltarPortal{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;align-items:center;gap:8px;padding:12px 18px;border:0;border-radius:999px;background:#2f3192;color:#fff;font:700 16px system-ui,sans-serif;box-shadow:0 6px 18px rgba(30,31,99,.35);cursor:pointer}#voltarPortal span{color:#fbca0c;font-size:20px;line-height:1}#voltarPortal:hover{background:#1e1f63}</style>
