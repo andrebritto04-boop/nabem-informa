@@ -283,7 +283,6 @@ function home(){
   <button class="tile" onclick="nav('meusDados')"><b>Meus dados</b><span>Ver e atualizar meu cadastro</span></button>
   <button class="tile" onclick="nav('checkin')"><b>Check-in</b><span>Registrar minha presença de hoje · ver minha participação</span></button>
   <button class="tile" onclick="nav('chat')"><b>Fale com a Gestão${naoLidasVol(u.id)?`<span class="badge">${naoLidasVol(u.id)}</span>`:''}</b><span>Mensagens com os Gestores de Voluntários</span></button>
-  <button class="tile" onclick="abrirInforma()"><b>NABEM-INFORMA</b><span>Agenda, avisos e informações da Casa </span></button>
   <button class="tile" onclick="nav('meusDeptos')"><b>Meus departamentos</b><span>${n} departamento(s) em que atuo</span></button>
   ${r.length?`<button class="tile" onclick="nav('resp')"><b>Departamentos que coordeno</b><span>${new Set(r.map(x=>x.dep)).size} departamento(s) · ver equipes</span></button>`:''}
   ${d.length?`<button class="tile" onclick="nav('dir')"><b>Minha diretoria</b><span>${d.length} departamento(s) · ver equipes</span></button>`:''}
