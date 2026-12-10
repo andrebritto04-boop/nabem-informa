@@ -229,7 +229,7 @@ const VCAMPOS=()=>FIELDS.map(([k,l,t])=>[k,l,t==='date'?br:t==='sit'?sitTxt:null
 const sitTxt=c=>c?c+' – '+sitNome(c):'';
 const XCAMPOS=[['vol','Voluntário',id=>V(id)?.nome||id],['dep','Departamento',id=>D(id)?.nome||id],['funcao','Função'],['periodo','Período'],['ingresso','Data de ingresso',br],['deslig','Data do desligamento',br],['sit','Situação',sitTxt]];
 const vincTxt=x=>`${V(x.vol)?.nome||'?'} em ${D(x.dep)?.nome||'?'}`;
-function readForm(v,lockedKeys){FIELDS.forEach(([k])=>{if(lockedKeys.includes(k))return;const el=$('#f_'+k);if(el)v[k]=el.value.trim()})}
+function readForm(v,lockedKeys){FIELDS.forEach(([k])=>{if(lockedKeys.includes(k))return;const el=$('#f_'+k);if(!el)return;const nv=el.value.trim();if(el.type==='date'&&!nv&&v[k]==='9999-99-99')return;v[k]=nv})}
 
 // ---------- login ----------
 const INFORMA_URL='../?portal=1';
