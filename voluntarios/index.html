@@ -406,8 +406,7 @@ async function anivLista(m){const el=$('#anivLista');if(!el)return;let l;try{l=a
  if(!l.length){el.innerHTML='<p class="muted" style="padding:10px">Nenhum aniversariante neste mês.</p>';return}
  el.innerHTML=tbl(['Dia','Nome','Departamentos'],l.map(a=>({c:[`<b>${String(a.dia).padStart(2,'0')}/${String(a.mes).padStart(2,'0')}</b>${a.dia===h.d&&a.mes===h.m?' <span class="pill A">Hoje 🎂</span>':''}`,esc(a.nome),esc((a.deps||[]).join(' · '))]})))}
 function aniversariantes(){render(`<h2>Aniversariantes</h2><p class="sub">Voluntários ativos, em ordem de dia.</p>${anivHtml()}`)}
-async function anivHoje(){const h=hojeDM(),k='aniv_'+h.d+'_'+h.m+'_'+(S.user||S.gestorNome||'g');
- try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
+async function anivHoje(){const h=hojeDM();
  let l;try{l=(await anivDados(h.m)).filter(a=>a.dia===h.d)}catch(e){return}if(!l.length)return;
  const o=document.createElement('div');o.id='anivModal';o.className='modal-bg';o.onclick=e=>{if(e.target===o)o.remove()};
  o.innerHTML=`<div class="modal" role="dialog" aria-label="Aniversariantes de hoje"><div class="modal-top">🎂</div><h3>Aniversariantes de hoje · ${String(h.d).padStart(2,'0')}/${String(h.m).padStart(2,'0')}</h3>
@@ -847,7 +846,7 @@ function go(){
  $('#who').textContent=S.gestor?(S.gestorNome||'Gestor')+' · Gestor de Voluntários':u?u.nome:'';
  $('#hbtn').innerHTML=(S.view==='login'||S.view==='menu')?'':'<button onclick="sair()">Sair</button>';
  ({menu,login:()=>login(),home,meusDados,meusDeptos,resp:()=>listaDeps('resp'),dir:()=>listaDeps('dir'),equipe:()=>equipe(S.a,S.b),chat,checkin,presResp,painel:()=>painel(S.a),gestor,aniv:aniversariantes})[S.view]();
- if((S.view==='home'||S.view==='gestor')&&!document.getElementById('anivModal'))anivHoje();
+ if((S.view==='home'||S.view==='gestor')&&S.anivVisto!==true&&!document.getElementById('anivModal')){S.anivVisto=true;anivHoje()}
  trackNav();
  window.scrollTo(0,0);
 }
