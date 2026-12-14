@@ -138,6 +138,9 @@ footer b{color:var(--pri-d)}
 .aniv-ul{list-style:none;margin:0 0 16px;padding:0}
 .aniv-ul li{display:flex;flex-direction:column;padding:10px 12px;border-radius:10px;background:var(--pri2);margin-bottom:8px}
 .aniv-ul li span{color:var(--mut);font-size:13px;margin-top:2px}
+.foto-box{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.foto-prev{width:120px;height:120px;border-radius:14px;background:var(--pri2);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mut);font-size:13px;border:1px solid var(--line)}
+.foto-prev img{width:100%;height:100%;object-fit:cover}
 #sync{position:fixed;right:14px;bottom:14px;z-index:50;background:#1e1f63;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.2)}#sync.err{background:#b42318}
 </style>
 </head>
@@ -219,10 +222,40 @@ const FIELDS=[
  ['nacionalidade','Nacionalidade','sel',()=>DB.params['Nacionalidade']],['estadoCivil','Estado civil','sel',()=>DB.params['Estado Civil']],
  ['escolaridade','Escolaridade','sel',()=>DB.params['Escolaridade']],['profissao','Profissão','list',()=>DB.params['Profissão']],
  ['area','Área de atuação','sel',()=>DB.params['Área de Atuação']],['outroContato','Outro contato'],['foneContato','Fone do contato'],
- ['cursos','Cursos','area'],['foto','Foto (link)'],['dataCasa','Data na Casa','date'],['reingressante','Reingressante','sel',()=>['Sim']],['reingressanteInicio','Reingressante – início','date'],['dataDeslig','Data do desligamento','date'],['sit','Situação (CodSitVol)','sit']
+ ['cursos','Cursos','area'],['foto','Foto','foto'],['dataCasa','Data na Casa','date'],['reingressante','Reingressante','sel',()=>['Sim']],['reingressanteInicio','Reingressante – início','date'],['dataDeslig','Data do desligamento','date'],['sit','Situação (CodSitVol)','sit']
 ];
+
+// ---------- foto ----------
+const fotoAlvo=()=>S.view==='meusDados'?S.user:S.edit;
+async function fotoGet(id){if(typeof rpc==='function')return await rpc('vol_foto',{p_token:TOKEN,p_vol:String(id)});return (DB.fotos||{})[id]||null}
+async function fotoSet(id,data){if(typeof rpc==='function'){const r=await rpc('vol_foto_salvar',{p_token:TOKEN,p_vol:String(id),p_data:data||''});if(r&&r.erro)throw new Error(r.erro);return}
+ DB.fotos=DB.fotos||{};if(data)DB.fotos[id]=data;else delete DB.fotos[id]}
+function fotoHtml(val){const id=fotoAlvo();
+ if(!id)return `<div style="grid-column:1/-1"><label>Foto</label><p class="small muted">Salve o cadastro primeiro; depois a foto pode ser enviada.</p><input type="hidden" id="f_foto" value=""></div>`;
+ setTimeout(()=>fotoMostra(id),0);
+ return `<div style="grid-column:1/-1"><label for="f_fotoArq">Foto</label><div class="foto-box"><div class="foto-prev" id="fotoPrev">${val?'Carregando…':'Sem foto'}</div>
+ <div><input type="file" id="f_fotoArq" accept="image/*" onchange="fotoEscolher(this)"><p class="small muted" style="margin:6px 0">JPG ou PNG. A imagem é reduzida automaticamente.</p>
+ <button type="button" class="danger" id="fotoRem" ${val?'':'hidden'} onclick="arm(this,fotoRemover)">Remover foto</button><div id="fotoMsg"></div></div></div>
+ <input type="hidden" id="f_foto" value="${esc(val||'')}"></div>`}
+async function fotoMostra(id){const el=$('#fotoPrev');if(!el)return;try{const d=await fotoGet(id);if(!$('#fotoPrev'))return;
+ el.innerHTML=d?`<img src="${esc(d)}" alt="Foto">`:'Sem foto';const b=$('#fotoRem');if(b)b.hidden=!d}catch(e){el.textContent='Sem foto'}}
+function reduzImagem(file,max){return new Promise((ok,err)=>{const img=new Image(),u=URL.createObjectURL(file);
+ img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.82))};
+ img.onerror=()=>{URL.revokeObjectURL(u);err(new Error('img'))};img.src=u})}
+async function fotoEscolher(inp){const f=inp.files[0],m=$('#fotoMsg'),id=fotoAlvo();if(!f||!id)return;
+ if(!/^image\//.test(f.type)){m.innerHTML='<div class="msg err">Escolha um arquivo de imagem.</div>';return}
+ m.innerHTML='<div class="msg">Enviando…</div>';
+ try{const d=await reduzImagem(f,480);await fotoSet(id,d);const v=V(id),antes=v.foto||'';v.foto=new Date().toISOString().slice(0,10);$('#f_foto').value=v.foto;
+  logar('Cadastro de voluntário',v.nome,antes?'Alteração':'Inclusão',[{campo:'Foto',de:antes?'foto anterior':'',para:'nova foto'}]);save();
+  $('#fotoPrev').innerHTML=`<img src="${d}" alt="Foto">`;$('#fotoRem').hidden=false;m.innerHTML='<div class="msg ok">Foto salva.</div>'}
+ catch(e){m.innerHTML='<div class="msg err">Não foi possível enviar a foto.</div>'}inp.value=''}
+async function fotoRemover(){const id=fotoAlvo(),m=$('#fotoMsg');try{await fotoSet(id,null);const v=V(id);v.foto='';$('#f_foto').value='';
+ logar('Cadastro de voluntário',v.nome,'Exclusão',[{campo:'Foto',de:'foto',para:''}]);save();$('#fotoPrev').textContent='Sem foto';$('#fotoRem').hidden=true;m.innerHTML='<div class="msg ok">Foto removida.</div>'}
+ catch(e){m.innerHTML='<div class="msg err">Não foi possível remover.</div>'}}
 function fieldHtml(f,val,ro){
  const [k,l,t,opt]=f;const id='f_'+k;const dis=ro?' disabled':'';const r=ro?' readonly':'';
+ if(t==='foto')return fotoHtml(val);
  let inp;
  if(t==='sel'||t==='sit'){const o=t==='sit'?DB.situacao.map(s=>[s[0],s[0]+' – '+s[1]]):opt().map(x=>[x,x]);
   if(val&&!o.some(x=>x[0]===val))o.unshift([val,val+' (fora da tabela)']);
