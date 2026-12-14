@@ -392,18 +392,21 @@ const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agos
 const hojeDM=()=>{const h=new Date();return {d:h.getDate(),m:h.getMonth()+1}};
 async function anivDados(m){
  if(typeof rpc==='function')return (await rpc('vol_aniversariantes',{p_token:TOKEN,p_mes:m}))||[];
- const out=[];for(const v of DB.voluntarios){if(v.sit!=='A')continue;const mm=/^(19|20)\d\d-(\d\d)-(\d\d)$/.exec(v.nasc||'');if(!mm||+mm[2]!==m)continue;
+ const out=[];for(const v of DB.voluntarios){if(v.sit!=='A')continue;const mm=/^(19|20)\d\d-(\d\d)-(\d\d)$/.exec(v.nasc||'');if(!mm||(m&&+mm[2]!==m))continue;
   const deps=[...new Set(DB.vxd.filter(x=>x.vol===v.id&&x.sit==='A').map(x=>D(x.dep)?.nome).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-  out.push({nome:v.nome,dia:+mm[3],mes:m,deps})}
- return out.sort((a,b)=>a.dia-b.dia||a.nome.localeCompare(b.nome))}
+  out.push({nome:v.nome,dia:+mm[3],mes:+mm[2],deps})}
+ return out.sort((a,b)=>a.mes-b.mes||a.dia-b.dia||a.nome.localeCompare(b.nome))}
+let ANIV_TODOS=null;async function anivTodos(){if(!ANIV_TODOS||Date.now()-ANIV_TODOS.t>60000)ANIV_TODOS={t:Date.now(),l:await anivDados(0)};return ANIV_TODOS.l}
 function anivHtml(){const m=S.anivMes||hojeDM().m;setTimeout(()=>anivLista(m),0);
  return `<div class="row" style="margin-bottom:12px;gap:8px"><button onclick="S.anivMes=${m===1?12:m-1};go()" aria-label="Mês anterior">‹</button>
  <select style="max-width:200px" onchange="S.anivMes=+this.value;go()">${MESES.map((n,i)=>`<option value="${i+1}"${i+1===m?' selected':''}>${n}</option>`).join('')}</select>
  <button onclick="S.anivMes=${m===12?1:m+1};go()" aria-label="Próximo mês">›</button><span class="count" id="anivCount"></span></div>
+ <div style="margin-bottom:12px"><label for="anivBusca">Procurar aniversário de um voluntário</label><input id="anivBusca" type="search" placeholder="Digite parte do nome" value="${esc(S.anivQ||'')}" oninput="S.anivQ=this.value;clearTimeout(window._anivT);window._anivT=setTimeout(()=>anivLista(${m}),250)"></div>
  <div class="card" style="padding:8px" id="anivLista">Carregando…</div>`}
-async function anivLista(m){const el=$('#anivLista');if(!el)return;let l;try{l=await anivDados(m)}catch(e){el.textContent='Não foi possível carregar os aniversariantes.';return}
- if(!$('#anivLista'))return;const h=hojeDM();$('#anivCount').textContent=l.length+' aniversariante(s) em '+MESES[m-1];
- if(!l.length){el.innerHTML='<p class="muted" style="padding:10px">Nenhum aniversariante neste mês.</p>';return}
+async function anivLista(m){const el=$('#anivLista');if(!el)return;const q=fnorm(S.anivQ||'');let l;
+ try{l=q?(await anivTodos()).filter(a=>{const n=fnorm(a.nome);return q.split(' ').every(w=>n.includes(w))}):await anivDados(m)}catch(e){el.textContent='Não foi possível carregar os aniversariantes.';return}
+ if(!$('#anivLista'))return;const h=hojeDM();$('#anivCount').textContent=q?l.length+' resultado(s) para "'+(S.anivQ||'').trim()+'" (todos os meses)':l.length+' aniversariante(s) em '+MESES[m-1];
+ if(!l.length){el.innerHTML=`<p class="muted" style="padding:10px">${q?'Nenhum voluntário ativo encontrado com data de nascimento válida.':'Nenhum aniversariante neste mês.'}</p>`;return}
  el.innerHTML=tbl(['Dia','Nome','Departamentos'],l.map(a=>({c:[`<b>${String(a.dia).padStart(2,'0')}/${String(a.mes).padStart(2,'0')}</b>${a.dia===h.d&&a.mes===h.m?' <span class="pill A">Hoje 🎂</span>':''}`,esc(a.nome),esc((a.deps||[]).join(' · '))]})))}
 function aniversariantes(){render(`<h2>Aniversariantes</h2><p class="sub">Voluntários ativos, em ordem de dia.</p>${anivHtml()}`)}
 async function anivHoje(){const h=hojeDM();
