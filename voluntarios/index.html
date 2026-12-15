@@ -118,11 +118,11 @@ footer b{color:var(--pri-d)}
 .navin .aqui{margin-left:auto;font-size:13px;color:var(--mut)}
 .navin .aqui::before{content:"Você está em: ";}
 @media(max-width:600px){.navin .voltar span{display:none}.navin .aqui{display:none}}
-.portal{max-width:860px;margin:10px auto}
+.portal{max-width:1060px;margin:10px auto}
 .portal-head{text-align:center;margin-bottom:22px}
 .portal-head img,.portal-head .logo{height:130px;width:auto}
 .portal-head h2{font-size:26px;margin-top:10px}
-.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
 .app{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;background:#fff;border:1px solid var(--line);border-top:6px solid var(--pri);border-radius:16px;padding:26px;box-shadow:var(--sh);cursor:pointer;transition:transform .15s,box-shadow .15s}
 .app.y{border-top-color:var(--acc)}
 .app:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(30,31,99,.16);color:var(--ink);border-color:var(--line)}
@@ -141,6 +141,25 @@ footer b{color:var(--pri-d)}
 .foto-box{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
 .foto-prev{width:120px;height:120px;border-radius:14px;background:var(--pri2);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mut);font-size:13px;border:1px solid var(--line)}
 .foto-prev img{width:100%;height:100%;object-fit:cover}
+.plano-meses{display:flex;flex-wrap:wrap;gap:6px}
+.plano-meses button{min-width:52px;padding:8px 10px;font-weight:700}
+.plano-meses button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.plano-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.plano-card{border:1px solid var(--line);border-left:6px solid var(--pri);border-radius:12px;padding:12px 14px;background:#fff}
+.plano-card.as{border-left-color:#1f8a5b}.plano-card.ev{border-left-color:var(--acc)}.plano-card.po{border-left-color:#b4532a}
+.pc-top{display:flex;gap:8px;align-items:baseline;margin-bottom:8px}
+.pc-id{font-size:11px;font-weight:700;color:var(--mut);white-space:nowrap}
+.pc-dt b,.plano-tab td b{display:block;color:var(--pri-d);font-size:15px}
+.pc-dt span,.plano-tab td span{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+.plano-wrap{overflow-x:auto}
+.plano-tab{border-collapse:collapse;min-width:960px;width:100%;font-size:12.5px;table-layout:fixed}
+.plano-tab col.c-id{width:52px}.plano-tab col.c-nome{width:150px}
+.plano-tab th{background:var(--pri);color:#fff;padding:8px 6px;text-align:left;position:sticky;top:0}
+.plano-tab td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top;overflow-wrap:anywhere;hyphens:auto}
+.plano-tab td b{font-size:13px}.plano-tab td span{font-size:11.5px}
+.plano-tab td.pt-nome{font-weight:600}
+.plano-tab tr td:first-child{border-left:5px solid var(--pri)}
+.plano-tab tr.as td:first-child{border-left-color:#1f8a5b}.plano-tab tr.ev td:first-child{border-left-color:var(--acc)}.plano-tab tr.po td:first-child{border-left-color:#b4532a}
 #sync{position:fixed;right:14px;bottom:14px;z-index:50;background:#1e1f63;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.2)}#sync.err{background:#b42318}
 </style>
 </head>
@@ -274,11 +293,40 @@ function readForm(v,lockedKeys){FIELDS.forEach(([k])=>{if(lockedKeys.includes(k)
 // ---------- login ----------
 const INFORMA_URL='../?portal=1';
 function abrirInforma(){location.href=INFORMA_URL}
+
+// ---------- planejamento da Casa (público) ----------
+const PLANO={ano:2027,itens:[
+ {id:'AE-1',nome:'Espiritual - Nhá Maria',m:['19','02 e 23','09 e 23','06 e 20','04 e 18','01, 15 e 29','13 e 27','10 e 24','07 e 21','05 e 19','02, 16 e 30','']},
+ {id:'AE-2',nome:'Espiritual - Dr. Cornélio',m:['26','16','02, 07, 16 e 30','13 e 27','11 e 25','13, 08 e 22','06 e 20','03, 17 e 31','14, 19 e 28','12 e 26','09, 23 e 28','07']},
+ {id:'AE-3',nome:'Eventos - Espiritual',m:['','','','','15\nWorkshop Espiritual','','','','','','','']},
+ {id:'AS-1',nome:'Campanha - Alimento',m:['16','13','13','10','15','12','17','14','18','16','06','04']},
+ {id:'AS-2',nome:'Família Cananéia - Cesta Básica',m:['16','14','13 e 14','10 e 11','15 e 16','12 e 13','17 e 18','14 e 15','18 e 19\nLista Natal','16 e 17','20 e 21','11 e 12\nNatal']},
+ {id:'AS-3',nome:'Famílias da Cesta Básica - SP',m:['16','13','20','24','22','12','17\nInverno','21','18\nLista Natal','23','20','04\nNatal']},
+ {id:'AS-4',nome:'Colônias - Visitas',m:['','','06\nPirapitingui','24\nSanto Angelo','28, 29 e 30\nBambuí','','11\nAniversário Jésus','30/07, 31/07 e 01/08\n3 Corações e Betim','25\nPirapitingui','23\nSanto Angelo','19, 20 e 21\nUbá\n27\nSanto Angelo','04\nPirapitingui - Natal']},
+ {id:'EV-1',nome:'Eventos - Geral',m:['31\nDia Internacional da Hanseníase','','05\nInício da Campanha do Agasalho','','09\nApresentação do Coral - Dia das Mães','','03\nFesta Junina','08\nApresentação do Coral - Dia dos Pais\n29\nAniversário de Bezerra de Menezes','23\nLançamento do Natal','02\nSer Universal','','05, 07 e 09\nCoral substitui a Palestra - Natal']},
+ {id:'PO-1',nome:'Pomada Vovô Pedro',m:['','','','','','','','22, 24, 26, 29, 31/08 e 02/09\nSensibilização Pomada','11 e 12\nPomada - SP (sem atendimento U1 e U2)','','','']}
+]};
+const MESES3=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+const planoCor=id=>({AE:'ae',AS:'as',EV:'ev',PO:'po'})[id.slice(0,2)]||'';
+const planoCel=s=>s?s.split('\n').map((l,i)=>i%2===0&&/^[\d ,/e]+$/.test(l)?`<b>${esc(l)}</b>`:`<span>${esc(l)}</span>`).join(''):'';
+function plano(){const modo=S.planoModo||'mes';const hj=new Date();const mAt=S.planoMes||(hj.getFullYear()===PLANO.ano?hj.getMonth()+1:1);
+ let corpo;
+ if(modo==='mes'){const its=PLANO.itens.filter(x=>x.m[mAt-1]);
+  corpo=`<div class="plano-meses">${MESES3.map((n,i)=>`<button class="${i+1===mAt?'on':''}" onclick="S.planoMes=${i+1};go()">${n}</button>`).join('')}</div>
+  <h3 style="margin:14px 0 10px">${MESES[mAt-1]} de ${PLANO.ano}</h3>
+  ${its.length?`<div class="plano-cards">${its.map(x=>`<div class="plano-card ${planoCor(x.id)}"><div class="pc-top"><span class="pc-id">${x.id}</span><b>${esc(x.nome)}</b></div><div class="pc-dt">${planoCel(x.m[mAt-1])}</div></div>`).join('')}</div>`:'<p class="muted">Nenhuma atividade planejada neste mês.</p>'}`}
+ else corpo=`<div class="plano-wrap"><table class="plano-tab"><colgroup><col class="c-id"><col class="c-nome">${MESES3.map(()=>'<col>').join('')}</colgroup><thead><tr><th>ID</th><th>Atividade</th>${MESES3.map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>
+  ${PLANO.itens.map(x=>`<tr class="${planoCor(x.id)}"><td class="pc-id">${x.id}</td><td class="pt-nome">${esc(x.nome)}</td>${x.m.map(c=>`<td>${planoCel(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ render(`<div class="portal" style="max-width:1200px"><button class="link" onclick="nav('menu')">← Voltar ao Portal do Voluntário</button>
+ <div class="row" style="margin:10px 0 4px;align-items:flex-end"><div><h2 style="margin:0">Planejamento da Casa ${PLANO.ano}</h2><p class="sub" style="margin:4px 0 0">Datas das atividades e eventos da NABEM ao longo do ano.</p></div><div class="spacer"></div>
+ <div class="tabs" style="margin:0"><button class="${modo==='mes'?'on':''}" onclick="S.planoModo='mes';go()">Por mês</button><button class="${modo==='ano'?'on':''}" onclick="S.planoModo='ano';go()">Ano inteiro</button></div></div>
+ <div class="card" style="margin-top:12px">${corpo}</div></div>`)}
 function menu(){
  render(`<div class="portal"><div class="portal-head">${logoHtml()}<h2>Portal do Voluntário</h2><p class="sub">Escolha o aplicativo que deseja acessar.</p></div>
  <div class="apps">
   <button class="app" onclick="nav('login')"><span class="ic">👥</span><b>Voluntários</b><span>Meus dados, check-in, departamentos, mensagens com a Gestão e área dos responsáveis e gestores.</span><em>Entrar →</em></button>
   <button class="app y" onclick="abrirInforma()"><span class="ic">📣</span><b>NABEM-INFORMA</b><span>Agenda, avisos e informações da Casa.</span><em>Abrir →</em></button>
+  <button class="app" onclick="nav('plano')"><span class="ic">📅</span><b>Planejamento da Casa</b><span>Calendário das atividades e eventos do ano. Não precisa entrar.</span><em>Ver →</em></button>
  </div></div>`)}
 function login(tab){
  tab=tab||'cpf';
@@ -833,7 +881,7 @@ function trackNav(){
  S._back=false;LASTSIG=sig;LASTSNAP=snap;
  const isRoot=(S.view==='home')||(S.view==='gestor'&&S.tab==='pai'&&S.edit==null&&S.vedit==null&&S.chatVol==null);
  const nb=$('#navbar');
- if(S.view==='login'||S.view==='menu'||(isRoot&&!HIST.length)){nb.innerHTML='';nb.hidden=true;return}
+ if(S.view==='login'||S.view==='menu'||S.view==='plano'||(isRoot&&!HIST.length)){nb.innerHTML='';nb.hidden=true;return}
  nb.hidden=false;
  const prev=HIST.length?HIST[HIST.length-1].snap:null;
  nb.innerHTML=`<div class="navin">${prev?`<button class="voltar" onclick="voltar()">← Voltar<span> para ${esc(pageLabel(prev))}</span></button>`:''}
@@ -848,8 +896,8 @@ function go(){
  $('#logoH').innerHTML=logoHtml();
  const u=S.user&&V(S.user);
  $('#who').textContent=S.gestor?(S.gestorNome||'Gestor')+' · Gestor de Voluntários':u?u.nome:'';
- $('#hbtn').innerHTML=(S.view==='login'||S.view==='menu')?'':'<button onclick="sair()">Sair</button>';
- ({menu,login:()=>login(),home,meusDados,meusDeptos,resp:()=>listaDeps('resp'),dir:()=>listaDeps('dir'),equipe:()=>equipe(S.a,S.b),chat,checkin,presResp,painel:()=>painel(S.a),gestor,aniv:aniversariantes})[S.view]();
+ $('#hbtn').innerHTML=(S.view==='login'||S.view==='menu'||S.view==='plano')?'':'<button onclick="sair()">Sair</button>';
+ ({menu,plano,login:()=>login(),home,meusDados,meusDeptos,resp:()=>listaDeps('resp'),dir:()=>listaDeps('dir'),equipe:()=>equipe(S.a,S.b),chat,checkin,presResp,painel:()=>painel(S.a),gestor,aniv:aniversariantes})[S.view]();
  if((S.view==='home'||S.view==='gestor')&&S.anivVisto!==true&&!document.getElementById('anivModal')){S.anivVisto=true;anivHoje()}
  trackNav();
  window.scrollTo(0,0);
