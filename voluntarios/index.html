@@ -313,7 +313,8 @@ async function goGestor(){const n=($('#g_nome')||{}).value?.trim(),p=($('#g_senh
 async function sair(){if(pend){clearTimeout(pend);await flush()}const t=TOKEN;TOKEN=null;SNAP=null;DB=vazio();try{sessionStorage.removeItem('volapp_sess')}catch(e){}if(t)rpc('vol_sair',{p_token:t}).catch(()=>{});S={view:'menu'};go()}
 
 // ---------- perfis ----------
-const respDeps=uid=>DB.vxd.filter(x=>x.vol===uid&&x.funcao).map(x=>({dep:x.dep,funcao:x.funcao}));
+const ehResp=f=>fnorm(f)==='responsavel';
+const respDeps=uid=>DB.vxd.filter(x=>x.vol===uid&&x.sit==='A'&&ehResp(x.funcao)).map(x=>({dep:x.dep,funcao:x.funcao}));
 const dirDeps=uid=>DB.deptos.filter(d=>d.diretor===uid);
 function home(){
  const u=V(S.user),r=respDeps(u.id),d=dirDeps(u.id),n=DB.vxd.filter(x=>x.vol===u.id).length;
