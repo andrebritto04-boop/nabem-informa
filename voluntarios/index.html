@@ -505,8 +505,8 @@ function gVol(){
  return `<div class="row" style="margin-bottom:12px"><input id="q" style="max-width:320px" placeholder="Buscar por nome ou CPF" value="${esc(S.q||'')}" oninput="S.q=this.value;go()">
  <select style="max-width:180px" onchange="S.fsit=this.value;go()"><option value="">Todas as situações</option>${DB.situacao.map(s=>`<option value="${s[0]}"${s[0]===fs?' selected':''}>${s[1]}</option>`).join('')}</select>
  <span class="count">${rows.length} de ${DB.voluntarios.length}</span><div class="spacer"></div><button class="pri" onclick="S.edit=0;go()">+ Novo voluntário</button></div>
- <div class="card" style="padding:8px">${tbl(['Nome','CPF','Nascimento','Celular','Deptos','Situação'],rows.slice(0,300).map(v=>({click:`S.edit=${v.id};S.histOpen=false;go()`,c:[esc(v.nome),esc(v.cpf),br(v.nasc),esc(v.celular),DB.vxd.filter(x=>x.vol===v.id).length,pill(v.sit)]})))}
- ${rows.length>300?'<p class="small muted">Mostrando 300. Use a busca para refinar.</p>':''}</div>`;
+ <div class="card" style="padding:8px">${tbl(['Nome','CPF','Nascimento','Celular','Deptos','Situação'],rows.map(v=>({click:`S.edit=${v.id};S.histOpen=false;go()`,c:[esc(v.nome),esc(v.cpf),br(v.nasc),esc(v.celular),DB.vxd.filter(x=>x.vol===v.id).length,pill(v.sit)]})))}
+ <p class="small muted" style="margin:8px 4px 0">${rows.length} voluntário(s) na lista.</p></div>`;
 }
 function gVolEdit(){
  const novo=S.edit===0,v=novo?{sit:'A'}:V(S.edit);const vin=novo?[]:DB.vxd.filter(x=>x.vol===v.id);
@@ -534,8 +534,8 @@ function gVxd(){
  <select style="max-width:240px" onchange="S.fdep=this.value;go()"><option value="">Todos os departamentos</option>${depOpts(fd)}</select>
  <select style="max-width:180px" onchange="S.ffun=this.value;go()"><option value="">Qualquer função</option><option value="*"${ff==='*'?' selected':''}>Com função preenchida</option>${DB.params['Função'].map(f=>`<option${f===ff?' selected':''}>${esc(f)}</option>`).join('')}</select>
  <span class="count">${rows.length} vínculo(s)</span><div class="spacer"></div><button class="pri" onclick="S.vedit=0;S.vpre=null;go()">+ Novo vínculo</button></div>
- <div class="card" style="padding:8px">${tbl(['Voluntário','Departamento','Função','Período','Ingresso','Situação','Observação'],rows.slice(0,400).map(x=>({click:`S.vedit=${x.id};go()`,c:[esc(V(x.vol).nome),esc(D(x.dep).nome),x.funcao?`<b>${esc(x.funcao)}</b>`:'',esc(x.periodo),br(x.ingresso),pill(x.sit),x.obs?`<span class="small muted" title="${esc(x.obs)}">${esc(x.obs.length>60?x.obs.slice(0,60)+'…':x.obs)}</span>`:'']})))}
- ${rows.length>400?'<p class="small muted">Mostrando 400. Use os filtros para refinar.</p>':''}</div>`;
+ <div class="card" style="padding:8px">${tbl(['Voluntário','Departamento','Função','Período','Ingresso','Situação','Observação'],rows.map(x=>({click:`S.vedit=${x.id};go()`,c:[esc(V(x.vol).nome),esc(D(x.dep).nome),x.funcao?`<b>${esc(x.funcao)}</b>`:'',esc(x.periodo),br(x.ingresso),pill(x.sit),x.obs?`<span class="small muted" title="${esc(x.obs)}">${esc(x.obs.length>60?x.obs.slice(0,60)+'…':x.obs)}</span>`:'']})))}
+ <p class="small muted" style="margin:8px 4px 0">${rows.length} vínculo(s) na lista.</p></div>`;
 }
 const depOpts=sel=>DB.deptos.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(d=>`<option value="${d.id}"${d.id===sel?' selected':''}>${esc(d.nome)}</option>`).join('');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
